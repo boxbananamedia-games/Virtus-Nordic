@@ -25,6 +25,9 @@ import { Route as EnServicesRouteImport } from './routes/en/services'
 import { Route as EnContactRouteImport } from './routes/en/contact'
 import { Route as EnApplicationsRouteImport } from './routes/en/applications'
 import { Route as EnAboutRouteImport } from './routes/en/about'
+import { Route as DemoVaekstRouteImport } from './routes/demo/vaekst'
+import { Route as DemoFlowRouteImport } from './routes/demo/flow'
+import { Route as DemoAgentRouteImport } from './routes/demo/agent'
 import { Route as ApiHitRouteImport } from './routes/api/hit'
 import { Route as ApiBookRouteImport } from './routes/api/book'
 
@@ -108,6 +111,21 @@ const EnAboutRoute = EnAboutRouteImport.update({
   path: '/en/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemoVaekstRoute = DemoVaekstRouteImport.update({
+  id: '/demo/vaekst',
+  path: '/demo/vaekst',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoFlowRoute = DemoFlowRouteImport.update({
+  id: '/demo/flow',
+  path: '/demo/flow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoAgentRoute = DemoAgentRouteImport.update({
+  id: '/demo/agent',
+  path: '/demo/agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHitRoute = ApiHitRouteImport.update({
   id: '/api/hit',
   path: '/api/hit',
@@ -129,6 +147,9 @@ export interface FileRoutesByFullPath {
   '/ydelser': typeof YdelserRoute
   '/api/book': typeof ApiBookRoute
   '/api/hit': typeof ApiHitRoute
+  '/demo/agent': typeof DemoAgentRoute
+  '/demo/flow': typeof DemoFlowRoute
+  '/demo/vaekst': typeof DemoVaekstRoute
   '/en/about': typeof EnAboutRoute
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
@@ -149,6 +170,9 @@ export interface FileRoutesByTo {
   '/ydelser': typeof YdelserRoute
   '/api/book': typeof ApiBookRoute
   '/api/hit': typeof ApiHitRoute
+  '/demo/agent': typeof DemoAgentRoute
+  '/demo/flow': typeof DemoFlowRoute
+  '/demo/vaekst': typeof DemoVaekstRoute
   '/en/about': typeof EnAboutRoute
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
@@ -170,6 +194,9 @@ export interface FileRoutesById {
   '/ydelser': typeof YdelserRoute
   '/api/book': typeof ApiBookRoute
   '/api/hit': typeof ApiHitRoute
+  '/demo/agent': typeof DemoAgentRoute
+  '/demo/flow': typeof DemoFlowRoute
+  '/demo/vaekst': typeof DemoVaekstRoute
   '/en/about': typeof EnAboutRoute
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
@@ -192,6 +219,9 @@ export interface FileRouteTypes {
     | '/ydelser'
     | '/api/book'
     | '/api/hit'
+    | '/demo/agent'
+    | '/demo/flow'
+    | '/demo/vaekst'
     | '/en/about'
     | '/en/applications'
     | '/en/contact'
@@ -212,6 +242,9 @@ export interface FileRouteTypes {
     | '/ydelser'
     | '/api/book'
     | '/api/hit'
+    | '/demo/agent'
+    | '/demo/flow'
+    | '/demo/vaekst'
     | '/en/about'
     | '/en/applications'
     | '/en/contact'
@@ -232,6 +265,9 @@ export interface FileRouteTypes {
     | '/ydelser'
     | '/api/book'
     | '/api/hit'
+    | '/demo/agent'
+    | '/demo/flow'
+    | '/demo/vaekst'
     | '/en/about'
     | '/en/applications'
     | '/en/contact'
@@ -253,6 +289,9 @@ export interface RootRouteChildren {
   YdelserRoute: typeof YdelserRoute
   ApiBookRoute: typeof ApiBookRoute
   ApiHitRoute: typeof ApiHitRoute
+  DemoAgentRoute: typeof DemoAgentRoute
+  DemoFlowRoute: typeof DemoFlowRoute
+  DemoVaekstRoute: typeof DemoVaekstRoute
   EnAboutRoute: typeof EnAboutRoute
   EnApplicationsRoute: typeof EnApplicationsRoute
   EnContactRoute: typeof EnContactRoute
@@ -378,6 +417,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnAboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo/vaekst': {
+      id: '/demo/vaekst'
+      path: '/demo/vaekst'
+      fullPath: '/demo/vaekst'
+      preLoaderRoute: typeof DemoVaekstRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/flow': {
+      id: '/demo/flow'
+      path: '/demo/flow'
+      fullPath: '/demo/flow'
+      preLoaderRoute: typeof DemoFlowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo/agent': {
+      id: '/demo/agent'
+      path: '/demo/agent'
+      fullPath: '/demo/agent'
+      preLoaderRoute: typeof DemoAgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/hit': {
       id: '/api/hit'
       path: '/api/hit'
@@ -405,6 +465,9 @@ const rootRouteChildren: RootRouteChildren = {
   YdelserRoute: YdelserRoute,
   ApiBookRoute: ApiBookRoute,
   ApiHitRoute: ApiHitRoute,
+  DemoAgentRoute: DemoAgentRoute,
+  DemoFlowRoute: DemoFlowRoute,
+  DemoVaekstRoute: DemoVaekstRoute,
   EnAboutRoute: EnAboutRoute,
   EnApplicationsRoute: EnApplicationsRoute,
   EnContactRoute: EnContactRoute,

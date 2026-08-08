@@ -1,0 +1,307 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Live demos — /demo/*
+   ═══════════════════════════════════════════════════════════════════════
+
+   These are the only pages on the site that look like SOFTWARE rather than
+   like a brochure. That is deliberate: the marketing pages argue that Virtus
+   Nordic builds precise, well-made products, and the fastest way to prove it
+   is to hand someone one and let them press the buttons.
+
+   The palette is still the site's — navy, cream, teal — but arranged the way
+   a real console is: dense, dark, tabular numerals, one accent used sparingly
+   for state rather than decoration. Continuity of brand, change of register.
+
+   Everything animates with CSS or requestAnimationFrame. No animation library
+   was added; the site had just been through a performance pass and adding
+   150KB of runtime to demonstrate craftsmanship would have been an odd way to
+   demonstrate craftsmanship.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.demo {
+  --d-bg: #0e1720;
+  --d-panel: #14202b;
+  --d-panel-2: #1a2936;
+  --d-line: rgba(255, 255, 255, 0.09);
+  --d-line-strong: rgba(255, 255, 255, 0.16);
+  --d-text: #e8eef3;
+  --d-dim: rgba(232, 238, 243, 0.62);
+  --d-faint: rgba(232, 238, 243, 0.38);
+  --d-accent: #4fc3ac;
+  --d-accent-dim: rgba(79, 195, 172, 0.15);
+  --d-warn: #e0a458;
+  --d-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", monospace;
+
+  background: var(--d-bg);
+  color: var(--d-text);
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  font-weight: 300;
+  /* Tabular figures everywhere: numbers that jitter as they animate look
+     broken, and half of what these demos show is numbers changing. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* A soft field behind the whole console, so the panels sit on something. */
+.demo::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 15% -10%, rgba(79, 195, 172, 0.09), transparent 60%),
+    radial-gradient(50rem 36rem at 90% 110%, rgba(61, 142, 138, 0.1), transparent 60%);
+}
+
+.demo-shell {
+  position: relative;
+  z-index: 1;
+  margin: 0 auto;
+  max-width: 78rem;
+  padding: 1.5rem 1.25rem 5rem;
+}
+
+/* ── header ─────────────────────────────────────────────────────────── */
+
+.demo-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--d-line);
+}
+.demo-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--d-dim);
+  transition: color 0.25s ease;
+}
+.demo-back:hover { color: var(--d-accent); }
+.demo-wordmark {
+  font-family: var(--font-logo);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  color: var(--d-text);
+}
+
+.demo-head { padding: 2.5rem 0 1.75rem; }
+.demo-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--d-accent);
+}
+.demo-title {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+}
+.demo-sub {
+  margin-top: 0.85rem;
+  max-width: 44rem;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--d-dim);
+}
+
+/* The honesty line. Every demo runs on invented data and says so. */
+.demo-note {
+  margin-top: 1.1rem;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  border: 1px solid var(--d-line);
+  border-left: 2px solid var(--d-warn);
+  border-radius: 2px;
+  padding: 0.6rem 0.9rem;
+  max-width: 42rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--d-faint);
+}
+
+/* ── panels ─────────────────────────────────────────────────────────── */
+
+.d-panel {
+  background: var(--d-panel);
+  border: 1px solid var(--d-line);
+  border-radius: 4px;
+}
+.d-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.95rem;
+  border-bottom: 1px solid var(--d-line);
+}
+.d-panel-title {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--d-dim);
+}
+.d-chip {
+  font-family: var(--d-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  padding: 0.18rem 0.45rem;
+  border-radius: 2px;
+  border: 1px solid var(--d-line);
+  color: var(--d-faint);
+}
+.d-chip[data-live="true"] {
+  border-color: rgba(79, 195, 172, 0.4);
+  color: var(--d-accent);
+  background: var(--d-accent-dim);
+}
+
+/* ── controls ───────────────────────────────────────────────────────── */
+
+.d-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--d-line-strong);
+  border-radius: 3px;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--d-text);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease,
+    transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.d-btn:hover:not(:disabled) {
+  border-color: var(--d-accent);
+  color: var(--d-accent);
+  transform: translateY(-1px);
+}
+.d-btn:active:not(:disabled) { transform: translateY(0); }
+.d-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.d-btn[data-primary="true"] {
+  background: var(--d-accent);
+  border-color: var(--d-accent);
+  color: #06231d;
+  font-weight: 500;
+}
+.d-btn[data-primary="true"]:hover:not(:disabled) {
+  background: #62d3bc;
+  border-color: #62d3bc;
+  color: #06231d;
+}
+
+/* ── metrics ────────────────────────────────────────────────────────── */
+
+.d-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1px;
+  background: var(--d-line);
+  border: 1px solid var(--d-line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.d-stat { background: var(--d-panel); padding: 0.95rem 1.05rem; }
+.d-stat-k {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--d-faint);
+}
+.d-stat-v {
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--d-text);
+}
+.d-stat-v[data-accent="true"] { color: var(--d-accent); }
+.d-stat-u {
+  margin-left: 0.3rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--d-faint);
+}
+
+/* ── entrances ──────────────────────────────────────────────────────── */
+
+@keyframes d-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes d-slide-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes d-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes d-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(320%); }
+}
+
+.d-enter { animation: d-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.d-enter-x { animation: d-slide-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.d-live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--d-accent);
+  animation: d-pulse 1.4s ease-in-out infinite;
+}
+
+/* A scanning bar, used while something is being parsed or looked up. */
+.d-scan {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.d-scan::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(79, 195, 172, 0.28), transparent);
+  animation: d-sweep 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d-enter, .d-enter-x, .d-live-dot, .d-scan::after {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ── shared small pieces ────────────────────────────────────────────── */
+
+.d-mono { font-family: var(--d-mono); }
+.d-log {
+  font-family: var(--d-mono);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--d-faint);
+  max-height: 12rem;
+  overflow-y: auto;
+}
+.d-log b { color: var(--d-dim); font-weight: 400; }
+.d-log em { color: var(--d-accent); font-style: normal; }

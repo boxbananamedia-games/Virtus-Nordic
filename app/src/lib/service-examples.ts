@@ -40,6 +40,8 @@ export type ServiceExample = {
   effect: L10n;
   /** The qualifier that keeps `effect` honest. */
   effectNote: L10n;
+  /** Route of the working demo of this example. */
+  demo: string;
 };
 
 export const SERVICE_EXAMPLES: ServiceExample[] = [
@@ -73,6 +75,7 @@ export const SERVICE_EXAMPLES: ServiceExample[] = [
       da: "Typiske tal for denne type integration i danske SMV'er. Ikke målte resultater fra et kundeforløb.",
       en: "Typical figures for this kind of integration in Danish SMEs. Not measured results from a client engagement.",
     },
+    demo: "/demo/flow",
   },
 
   // ── 2 · Agentic Automations ────────────────────────────────────────────
@@ -105,6 +108,7 @@ export const SERVICE_EXAMPLES: ServiceExample[] = [
       da: "Agenten foreslår — mennesket godkender. Tal er typiske for danske SMV'er, ikke målte resultater fra et kundeforløb.",
       en: "The agent proposes — a person approves. Figures are typical for Danish SMEs, not measured results from a client engagement.",
     },
+    demo: "/demo/agent",
   },
 
   // ── 3 · Vækst & optimering ─────────────────────────────────────────────
@@ -137,6 +141,7 @@ export const SERVICE_EXAMPLES: ServiceExample[] = [
       da: "Typiske tal for løbende optimering i danske SMV'er. Ikke målte resultater fra et kundeforløb.",
       en: "Typical figures for ongoing optimisation in Danish SMEs. Not measured results from a client engagement.",
     },
+    demo: "/demo/vaekst",
   },
 ];
 

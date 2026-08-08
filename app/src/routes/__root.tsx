@@ -289,6 +289,7 @@ function RootComponent() {
   const accent = useAccent();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const lang = langFromPath(pathname);
+  const isDemo = pathname.startsWith("/demo");
 
   // One row per page view, to the site's own endpoint. Keyed on pathname so
   // client-side navigations count too, not just cold loads.
@@ -321,14 +322,17 @@ function RootComponent() {
             `filter: url(#…)` to resolve, and cheap enough to re-render on
             navigation — it is four <filter> nodes. */}
         <InkFilters />
-        <Nav />
+        {/* The live demos are full-screen products, not pages of the site: they
+            carry their own dark chrome and their own way back, so the cream nav
+            and footer would sit on top of them rather than around them. */}
+        {!isDemo && <Nav />}
         {/* The pigment scopes to the page's own content and its footer. The nav
             is deliberately left out: it is persistent chrome, and holding it
             still is what makes the shift between pages legible. */}
         <main className="relative z-10" {...accentProps(accent)}>
           <Outlet />
         </main>
-        <Footer />
+        {!isDemo && <Footer />}
         </BookingProvider>
       </LanguageProvider>
     </QueryClientProvider>

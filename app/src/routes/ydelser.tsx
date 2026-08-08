@@ -120,6 +120,13 @@ export function Services() {
                             {pick(ex.effectNote, lang)}
                           </span>
                         </p>
+                        {/* The example, as something you can actually press. */}
+                        <a
+                          href={lang === "en" ? `${ex.demo}?lang=en` : ex.demo}
+                          className="btn btn-outline btn-sm mt-6"
+                        >
+                          {t.services.demoCta}
+                        </a>
                       </div>
                     );
                   })()}
