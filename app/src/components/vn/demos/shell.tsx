@@ -40,9 +40,15 @@ export function DemoShell({
 }) {
   // These pages are dark and full-bleed; the site's paper grain and cream
   // background would show through at the edges otherwise.
+  //
+  // Must track the TOP stop of .demo-sky's ramp in styles/demos.css, not
+  // --d-bg — you only ever see this colour by overscrolling past the top of
+  // the page, so matching the bottom of the ramp would show a seam. It is
+  // duplicated rather than read from a custom property because <html> sits
+  // above .demo in the tree, so var() does not resolve there.
   useEffect(() => {
     const prev = document.documentElement.style.background;
-    document.documentElement.style.background = "#0e1720";
+    document.documentElement.style.background = "#03151a";
     return () => {
       document.documentElement.style.background = prev;
     };
@@ -50,6 +56,14 @@ export function DemoShell({
 
   return (
     <div className="demo">
+      {/* The aurora. Decorative and inert — the <i> elements are the drifting
+          bands, empty on purpose; all of their appearance is in the CSS. */}
+      <div className="demo-sky" aria-hidden="true">
+        <i className="demo-sky-a" />
+        <i className="demo-sky-b" />
+        <i className="demo-sky-c" />
+      </div>
+
       <div className="demo-shell">
         <div className="demo-top">
           <Link to={backTo} className="demo-back">

@@ -18,14 +18,37 @@
    ═══════════════════════════════════════════════════════════════════════ */
 
 .demo {
-  --d-bg: #0e1720;
-  --d-panel: #14202b;
-  --d-panel-2: #1a2936;
+  /* The ground is the homepage aurora's hue, not a navy of its own.
+     The hero's dark stops sit at hue ~193deg (#03151a, #0b2a30) — teal. These
+     were ~208-212deg, a blue-leaning navy, so a visitor arriving from the
+     homepage crossed a colour boundary for no reason. Retinted to ~194deg at
+     the SAME lightness they already had (bg 9.2% against 9.0%), so the console
+     reads exactly as deep as before; only the hue moved. */
+  --d-bg: #072028;
+  /* Panels are a LIFT off the sky, not a colour of their own.
+     They used to be opaque #0d2a33, which worked when the background was one
+     flat dark field. It does not work against a ramp: at the top of the
+     viewport an opaque panel is lighter than the sky, at the bottom it is
+     darker, so the same panel reads as raised in one place and as a hole
+     punched through the page in another. As a translucent white veil it is
+     always the same amount above whatever it is sitting on — the relationship
+     holds anywhere on the ramp, which is what makes it feel deliberate.
+
+     -2 is the nested row inside a panel, so its veil composites over the
+     panel's: 0.055 then 0.06 is an effective 0.112. The dim/faint alphas
+     below are set against that worst case. */
+  --d-panel: rgba(255, 255, 255, 0.055);
+  --d-panel-2: rgba(255, 255, 255, 0.06);
   --d-line: rgba(255, 255, 255, 0.09);
   --d-line-strong: rgba(255, 255, 255, 0.16);
   --d-text: #e8eef3;
-  --d-dim: rgba(232, 238, 243, 0.62);
-  --d-faint: rgba(232, 238, 243, 0.38);
+  /* Raised from 0.62/0.38, which were set against a flat #0d2a33. The lightest
+     ground text now has to survive is a -2 row at the foot of the viewport,
+     where the ramp peaks: dim lands at 4.5:1 and faint at 3.1:1 there, which
+     is where they already sat on the old flat background. Everywhere further
+     up the ramp both are better than they were. */
+  --d-dim: rgba(232, 238, 243, 0.8);
+  --d-faint: rgba(232, 238, 243, 0.56);
   --d-accent: #4fc3ac;
   --d-accent-dim: rgba(79, 195, 172, 0.15);
   --d-warn: #e0a458;
@@ -41,15 +64,143 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A soft field behind the whole console, so the panels sit on something. */
-.demo::before {
-  content: "";
+/* ── THE SKY ─────────────────────────────────────────────────────────────
+   A living aurora behind the console, sharing the homepage hero's ramp.
+
+   RANGE. An earlier version used only the hero's two darkest stops (#03151a,
+   #0b2a30) and read as one flat dark field — the hero's character is the
+   CLIMB through them, and two stops 8% apart in lightness have nowhere to
+   climb to. The ramp below spans #03151a to #154b57, roughly a fivefold
+   change in luminance, so the page has a top and a bottom. It stops short of
+   the hero's #8b9b8d and cream: this console carries light text, and those
+   would strand it. Contrast at the palest stop is still 8.3:1.
+
+   MOTION. Three bands drift across the ramp on different periods (58s, 74s,
+   92s). The periods are deliberately not multiples of one another, so the
+   pattern they make together does not visibly repeat — a common period would
+   read as a loop no matter how long it was.
+
+   SMOOTHNESS. Two things make a gradient like this look jagged, and both are
+   handled here rather than by slowing the motion down:
+     1. BANDING. Dark, low-contrast gradients quantise into visible steps on
+        8-bit displays. The noise overlay on ::after dithers those edges away.
+        It is the single biggest contributor to this looking smooth.
+     2. JUDDER. Anything animating layout or paint stutters. Only `transform`
+        and `opacity` are animated here, both compositor-only, so the drift
+        never touches layout. Blobs are radial gradients with a transparent
+        falloff rather than blurred boxes — `filter: blur()` on an element this
+        large repaints every frame and is what usually makes this pattern
+        expensive. */
+.demo-sky {
   position: fixed;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(60rem 40rem at 15% -10%, rgba(79, 195, 172, 0.09), transparent 60%),
-    radial-gradient(50rem 36rem at 90% 110%, rgba(61, 142, 138, 0.1), transparent 60%);
+  /* Contains the oversized drifting bands, which extend well past the
+     viewport so their soft edges never scrape into frame. */
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #03151a 0%,
+    #06202a 28%,
+    #0a2f39 56%,
+    #103f4a 82%,
+    #154b57 100%
+  );
+}
+
+.demo-sky i {
+  position: absolute;
+  display: block;
+  will-change: transform;
+}
+
+/* Cool teal, sweeping the upper left. */
+.demo-sky-a {
+  left: -35%;
+  top: -30%;
+  width: 110%;
+  height: 95%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(106, 176, 168, 0.22),
+    rgba(106, 176, 168, 0) 70%
+  );
+  animation: demo-sky-a 58s ease-in-out infinite alternate;
+}
+
+/* The accent, low and to the right — the warmest thing in the frame. */
+.demo-sky-b {
+  right: -40%;
+  bottom: -35%;
+  width: 115%;
+  height: 100%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(79, 195, 172, 0.2),
+    rgba(79, 195, 172, 0) 70%
+  );
+  animation: demo-sky-b 74s ease-in-out infinite alternate;
+}
+
+/* A wide, dim band through the middle. This is the one that makes the other
+   two read as weather rather than as two lamps. */
+.demo-sky-c {
+  left: -25%;
+  top: 15%;
+  width: 150%;
+  height: 70%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(44, 98, 95, 0.28),
+    rgba(44, 98, 95, 0) 68%
+  );
+  animation: demo-sky-c 92s ease-in-out infinite alternate;
+}
+
+/* The dither. Fine monochrome noise at 3.5% breaks the flat bands that a dark
+   gradient quantises into. Generated inline so nothing is fetched. */
+.demo-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Long, shallow paths. The scale change is what stops them reading as objects
+   sliding past and starts them reading as light expanding and contracting. */
+@keyframes demo-sky-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(14%, 8%, 0) scale(1.18);
+  }
+}
+@keyframes demo-sky-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.12);
+  }
+  to {
+    transform: translate3d(-16%, -10%, 0) scale(1);
+  }
+}
+@keyframes demo-sky-c {
+  from {
+    transform: translate3d(-8%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(10%, 6%, 0) scale(1.22);
+  }
+}
+
+/* The ramp and the dither stay; only the drift stops. The page still has its
+   full range, which is the part that was actually asked for. */
+@media (prefers-reduced-motion: reduce) {
+  .demo-sky i {
+    animation: none;
+  }
 }
 
 .demo-shell {
