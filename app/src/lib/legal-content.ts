@@ -190,7 +190,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     "type": "p",
-    "text": "**[YOUR SUPPORT EMAIL]** Virtus Nordic, Denmark"
+    "text": "[alex@virtusnordic.com](mailto:alex@virtusnordic.com) Virtus Nordic, Denmark"
   }
 ];
 
@@ -361,6 +361,6 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     "type": "p",
-    "text": "**[YOUR SUPPORT EMAIL]** Virtus Nordic, Denmark"
+    "text": "[alex@virtusnordic.com](mailto:alex@virtusnordic.com) Virtus Nordic, Denmark"
   }
 ];

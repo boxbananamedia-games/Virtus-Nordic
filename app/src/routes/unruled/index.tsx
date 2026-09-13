@@ -5,7 +5,7 @@ import { Reveal } from "../../components/vn/visuals";
 // Review — this is the one placeholder left on this page. It also appears in
 // Marketing/privacy-policy.md and terms-of-service.md in the Unruled repo;
 // update all three together, then regenerate src/lib/legal-content.ts.
-const SUPPORT_EMAIL = "[YOUR SUPPORT EMAIL]";
+const SUPPORT_EMAIL = "alex@virtusnordic.com";
 
 export const Route = createFileRoute("/unruled/")({
   head: () => ({
