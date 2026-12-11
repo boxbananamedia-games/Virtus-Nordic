@@ -123,7 +123,10 @@ function buildHead(meta: AppMeta, origin: string, pathname: string) {
           name: "Virtus Nordic",
           description,
           url: SITE_ORIGIN,
-          ...(ogImage ? { image: ogImage, logo: ogImage } : {}),
+          ...(ogImage ? { image: ogImage } : {}),
+          // The square Polaris tile, not the wide social card: search engines
+          // crop a logo to a square.
+          ...(origin ? { logo: `${origin}/favicon.png` } : {}),
           email: CONTACT.EMAIL,
           telephone: CONTACT.PHONE,
           address: {
@@ -157,7 +160,11 @@ function buildHead(meta: AppMeta, origin: string, pathname: string) {
         href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=Jost:wght@300;400;500&display=swap",
       },
       { rel: "stylesheet", href: appCss },
-      ...(favicon ? [{ rel: "icon", href: favicon }] : []),
+      // The Polaris tile: SVG where the browser takes it, the PNG render of the
+      // same file otherwise, and a full-bleed version for iOS home screens.
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      ...(favicon ? [{ rel: "icon", href: favicon, type: "image/png" }] : []),
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       // hreflang: tell search engines these two URLs are the same page in
       // different languages, so they rank the right one per audience instead
       // of treating them as duplicates competing with each other. Emitted only

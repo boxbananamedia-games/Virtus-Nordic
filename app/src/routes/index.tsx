@@ -181,39 +181,41 @@ export function Index() {
       {/* data-hero-cue: the copy is held here until the ring has finished
           boarding and cues it. CSS only honours the hold where the orbit
           actually runs; HeroDevices releases it everywhere else. */}
-      <section
-        className="vn-hero relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 pb-28 pt-28 text-center md:pb-0 md:pt-0"
-        data-hero-cue="hold"
-      >
-        <div className="vn-hero-copy relative z-10">
-          <span className="vn-hero-scrim" aria-hidden="true" />
-          <h1
-            className="enter mt-4 font-logo text-[clamp(2.5rem,7.5vw,5.5rem)] font-semibold leading-[1.08] tracking-[0.01em] text-navy"
-            style={d(0)}
-          >
-            Virtus Nordic
-          </h1>
-          <p
-            className="vn-hero-tagline enter mx-auto mt-5 max-w-2xl font-display text-[1.35rem] font-medium leading-snug text-navy md:text-[1.6rem]"
-            style={d(0.2)}
-          >
-            {t.hero.tagline}
-          </p>
-          <div
-            className="enter mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row"
-            style={d(0.4)}
-          >
-            <button type="button" onClick={booking.open} className="btn btn-outline">
-              {t.hero.ctaPrimary}
-            </button>
-            <Link to={pathFor("services", lang)} className="btn btn-outline">
-              {t.hero.ctaSecondary}
-            </Link>
+      {/* The wrapper and the spacer after the hero are the stretch of scroll
+          the hero holds still for while the ring rises past the copy. Inert
+          unless the orbit runs; see .vn-hero-pin in applications.css. */}
+      <div className="vn-hero-pin">
+        <section
+          className="vn-hero relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-5 pb-28 pt-28 text-center md:pb-0 md:pt-0"
+          data-hero-cue="hold"
+        >
+          <div className="vn-hero-copy relative z-10">
+            <span className="vn-hero-scrim" aria-hidden="true" />
+            {/* The logo lives only in the header's top-left corner, so the
+              hero does not repeat the name: the promise is the headline. */}
+            <h1
+              className="vn-hero-tagline enter mx-auto mt-4 max-w-3xl text-balance font-display text-[clamp(2.1rem,4.6vw,3.6rem)] font-medium leading-[1.08] tracking-[-0.01em] text-navy"
+              style={d(0)}
+            >
+              {t.hero.tagline}
+            </h1>
+            <div
+              className="vn-hero-ctas enter mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row"
+              style={d(0.4)}
+            >
+              <button type="button" onClick={booking.open} className="btn btn-outline">
+                {t.hero.ctaPrimary}
+              </button>
+              <Link to={pathFor("services", lang)} className="btn btn-outline">
+                {t.hero.ctaSecondary}
+              </Link>
+            </div>
           </div>
-        </div>
 
-        <HeroDevices onSelect={openConcept} look={look} />
-      </section>
+          <HeroDevices onSelect={openConcept} look={look} />
+        </section>
+        <div className="vn-hero-pin-run" aria-hidden="true" />
+      </div>
 
       {/* ═══ INTRO ═══
           No divider here on purpose. The hero now resolves into the page
@@ -331,7 +333,7 @@ export function Index() {
       </section>
 
       {/* ═══ CRAFT — the scroll film. ═══
-          Last before the ask. The film ends on the VN logo composited onto a
+          Last before the ask. The film ends on the Polaris logo composited onto a
           phone screen, which lands better as the closing image of the argument
           than as an aside between the intro and the services. */}
       <ScrollCraft />

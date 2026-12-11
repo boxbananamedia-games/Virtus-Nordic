@@ -157,20 +157,20 @@ export const content: Record<Lang, Content> = {
       ctaSecondary: "Se mine ydelser",
     },
     intro: {
-      quote: "“Jeg bygger de applikationer, din forretning fortjener. Præcise, gennemtænkte og bygget til at holde.”",
+      quote: "“Jeg bygger de applikationer, din forretning fortjener. Sikre, gennemtænkte og bygget til at holde. Altid efter industristandarden.”",
       p1: "Virtus Nordic er et udviklingsstudie baseret i Aalborg. Jeg arbejder med lokale virksomheder, der forstår, at en gennemført app ikke er en luksus. Det er infrastruktur.",
       p2: "Ethvert samarbejde starter med at forstå din forretning dybt og omfattende, og nøjagtigt hvad der gør den unik. Teknologien kommer bagefter.",
     },
     craft: {
       label: "Virkeligheden",
-      headline: "Din kunde er der allerede. På skærmen.",
-      body: "På cafeen, i toget, ved skrivebordet, sent om aftenen. Scroll for at følge med.",
+      headline: "Hvis du spørger hvem produktet er til, så bare spørg dig selv: hvem kender du uden en telefon?",
+      body: "På cafeen, i toget, i byen, derhjemme i sengen. Scroll for at følge med.",
       captions: [
-        "Danskerne bruger 4,4 timer om dagen foran en skærm. Og det er kun i fritiden.",
-        "Det svarer til over 1.600 timer om året. Næsten et helt arbejdsår.",
-        "Hver tredje dansker føler sig afhængig af sin telefon. Blandt de unge: fire ud af ti.",
-        "En dansker bruger 8,6 år af sit liv foran skærmen.",
-        "Dine kunder er der allerede. Er du?",
+        "Danskerne bruger 4,4 timer af deres fritid foran en skærm. Hver dag.",
+        "Det er over 1.600 timer om året. Næsten et helt arbejdsår.",
+        "91 % tjekker mobilen inden for den første time, efter de vågner.",
+        "49 % af danskernes onlinekøb sker nu på mobilen.",
+        "Dine kunder er allerede på mobilen. Er du?",
       ],
     },
     servicesTeaser: {
@@ -256,11 +256,11 @@ export const content: Record<Lang, Content> = {
       steps: [
         {
           title: "Afdækning",
-          body: "Jeg lærer din forretning, dine kunder og den problemstilling, der er værd at løse, at kende, før et eneste skærmbillede designes.",
+          body: "Jeg lærer din forretning, dine kunder og den problemstilling, der er værd at løse, at kende, før en eneste pixel designes.",
         },
         {
           title: "Design",
-          body: "Hver side designes med fokus på klarhed, skønhed og hastighed, og finpudses sammen med dig, indtil det er rigtigt.",
+          body: "Hver side designes med fokus på klarhed, skønhed og praktisk anvendelse for kunden, og finpudses sammen med dig, indtil det er rigtigt.",
         },
         {
           title: "Udvikling",
@@ -268,7 +268,7 @@ export const content: Record<Lang, Content> = {
         },
         {
           title: "Lancering & vækst",
-          body: "Jeg følger med efter lancering, holder øje med den faktiske brug, og udvikler appen i takt med din forretning.",
+          body: "Jeg følger med efter lancering, holder øje med den faktiske brug igennem statistikker, og udvikler appen i takt med din forretning.",
         },
       ],
     },
@@ -302,7 +302,7 @@ export const content: Record<Lang, Content> = {
       p1: "Virtus Nordic drives af mig, Alexander Estrada Magnussen. Selvstændig udvikler baseret i Aalborg, som løser hver eneste opgave personligt frem for at sende den gennem kontoansvarlige og juniorer.",
       p2: "Det er et bevidst valg. Det betyder færre kunder, men det betyder også, at enhver virksomhed, jeg arbejder med, har direkte adgang til den person, der skriver koden, og den person, de taler med. Ingen mellemled.",
       philosophyLabel: "Filosofi",
-      quote: "“Jeg bygger de applikationer, din forretning fortjener. Præcise, gennemtænkte og bygget til at holde.”",
+      quote: "“Jeg bygger de applikationer, din forretning fortjener. Sikre, gennemtænkte og bygget til at holde. Altid efter industristandarden.”",
       p3: "De fleste virksomheder har ikke brug for mere software. De har brug for den rigtige software, bygget efter hvordan de faktisk arbejder, ikke efter hvad der er hurtigst at sætte op fra en skabelon. Det er den standard, ethvert Virtus Nordic-projekt måles på.",
       localLabel: "Hvorfor lokalt",
       p4: "Danske lokale virksomheder bliver ofte overset af en branche bygget til volumen. Virtus Nordic findes for de virksomheder, der ønsker en samarbejdspartner, som forstår det danske marked og deres specifikke forretning, mødes fysisk, og stadig er der et år efter lancering.",
@@ -337,7 +337,7 @@ export const content: Record<Lang, Content> = {
   en: {
     meta: {
       home: {
-        title: "Virtus Nordic · Mobile Applications for Business Growth",
+        title: "Virtus Nordic · Mobile Applications and Tools for Business Growth",
         description:
           "Boutique development studio in Aalborg, Denmark. Custom apps, system integration and AI agents for Danish businesses.",
       },
@@ -368,25 +368,25 @@ export const content: Record<Lang, Content> = {
       cta: "Book a Meeting",
     },
     hero: {
-      tagline: "Mobile Applications for Business Growth",
+      tagline: "Mobile Applications and Tools for Business Growth",
       ctaPrimary: "Book a Meeting",
       ctaSecondary: "View Services",
     },
     intro: {
-      quote: "“I build the applications your business deserves. Precise, purposeful, and built to last.”",
-      p1: "Virtus Nordic is a boutique mobile development studio based in Aalborg, Denmark. I work with local businesses who understand that a well-crafted application is not an expense. It is infrastructure.",
+      quote: "“I build the applications your business deserves. Purposeful, secure and made to last. Always built to industry standards.”",
+      p1: "Virtus Nordic is a development studio based in Aalborg, Denmark. I work with local businesses who understand that a well-crafted application is not a luxury. It's infrastructure.",
       p2: "Every engagement begins with understanding your business first. Technology follows from there.",
     },
     craft: {
       label: "The reality",
-      headline: "Your customer is already there. On the screen.",
-      body: "At the café, on the train, at the desk, late at night. Scroll to follow along.",
+      headline: "If you're wondering who this product is for, just ask yourself: who do you know that doesn't have a phone?",
+      body: "At the café, on the train, out and about, in bed at home. Scroll to follow along.",
       captions: [
-        "Danes spend 4.4 hours a day in front of a screen. And that's leisure time alone.",
-        "That adds up to over 1,600 hours a year. Nearly a full working year.",
-        "One in three Danes feels addicted to their phone. Among young adults: four in ten.",
-        "A Dane spends 8.6 years of their life looking at a screen.",
-        "Your customers are already there. Are you?",
+        "Danes spend 4.4 hours of their free time in front of a screen. Every day.",
+        "That's over 1,600 hours a year. Nearly a full working year.",
+        "91% check their phone within the first hour of waking up.",
+        "49% of Danish online purchases now happen on mobile.",
+        "Your customers are already on mobile. Are you?",
       ],
     },
     servicesTeaser: {
@@ -472,7 +472,7 @@ export const content: Record<Lang, Content> = {
       steps: [
         {
           title: "Discovery",
-          body: "I learn your business, your customers, and the problem worth solving before a single screen is designed.",
+          body: "I learn your business, your customers, and the problem worth solving before a single pixel is designed.",
         },
         {
           title: "Design",
@@ -518,7 +518,7 @@ export const content: Record<Lang, Content> = {
       p1: "Virtus Nordic is run by me, Alexander Estrada Magnussen. A solo developer based in Aalborg who builds every project personally rather than routing it through account managers and junior staff.",
       p2: "That's a deliberate choice. It means fewer clients, but it means every business I work with gets direct access to the person actually writing the code, and the person they're actually talking to. No layers in between.",
       philosophyLabel: "Philosophy",
-      quote: "“I build the applications your business deserves. Precise, purposeful, and built to last.”",
+      quote: "“I build the applications your business deserves. Purposeful, secure and made to last. Always built to industry standards.”",
       p3: "Most businesses don't need more software. They need the right software, built around how they actually work, not around what's fastest to template. That's the standard every Virtus Nordic project is held to.",
       localLabel: "Why local",
       p4: "Denmark's local businesses are underserved by an industry built for volume. Virtus Nordic exists for the businesses that want a partner who understands the Danish market and their specific business, meets in person, and is still there a year after launch.",
@@ -545,7 +545,7 @@ export const content: Record<Lang, Content> = {
     },
     footer: {
       rights: "All rights reserved",
-      tagline: "Mobile Applications for Business Growth",
+      tagline: "Mobile Applications and Tools for Business Growth",
       modelCredit: "Device 3D model by",
     },
   },

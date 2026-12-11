@@ -281,6 +281,10 @@ html:not(.js) .ink-art { opacity: 1; }
   backdrop-filter: blur(10px);
   border-bottom-color: rgba(28, 40, 53, 0.1);
 }
+/* The logo's two tones, stacked; applications.css flips them over the dark
+   top of the home hero. The fade matches the bar's own 0.4s. */
+.nav-logo { display: flex; align-items: center; transition: opacity 0.4s ease; }
+.nav-logo[data-tone="light"] { position: absolute; inset: 0; opacity: 0; }
 .nav-link {
   position: relative;
   font-size: 0.78rem;
@@ -312,6 +316,10 @@ html:not(.js) .ink-art { opacity: 1; }
 }
 .lang-btn[data-on="true"] { color: var(--color-navy); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-teal-2); }
 .lang-btn:hover { color: var(--color-navy); }
+
+/* While the phone menu is open the bar sits above it, so the logo and the
+   close button stay on screen. Navy there: the menu is a cream page. */
+.nav-shell.menu-open { z-index: 80; }
 
 /* mobile menu */
 .mobile-menu {
@@ -403,25 +411,48 @@ html:not(.js) .ink-art { opacity: 1; }
 
 /* ---------- scroll film ---------- */
 
-/* Six screens of scrub on a desktop, where a wheel covers it quickly. */
-.film-scroll { height: 600vh; }
-.film-frame { object-fit: cover; }
+/* Seven legs of ~8s each. About a screen of scroll per leg on a desktop: less
+   and every wheel notch skips a visible chunk of motion, which is the stutter
+   the old 600vh sequence had. */
+.film-scroll { height: 820vh; }
 
-/**
- * Portrait screens get the whole frame, not a slice of it.
- *
- * The sequence is 16:9. Cropping that to a phone's tall box with `cover` left
- * only 25% of each frame visible — a narrow vertical strip through the middle
- * of a wide scene, which read as a random zoom rather than a film. `contain`
- * shows all of it, letterboxed onto the paper, and the caption moves into the
- * space below instead of sitting on top of the picture. It reads as a film
- * still with a line under it, which is a composition rather than an accident.
- *
- * The scrub is shortened too: 600vh of thumb-dragging is a lot on a phone.
- */
+/* One stacked layer per leg; ScrollCraft drives opacity and visibility. Each
+   layer is its own poster (the leg's first frame) until the video paints. */
+.film-leg { position: absolute; inset: 0; }
+.film-leg picture,
+.film-media { position: absolute; inset: 0; width: 100%; height: 100%; }
+.film-media { object-fit: cover; }
+.film-video { z-index: 1; }
+.film-leg[data-ready="true"] picture { visibility: hidden; }
+
+/* The last leg ends on a blank phone screen filling the frame, rendered in
+   almost exactly the page's cream. This card is that screen with the logo on
+   it, in the page's own cream, so screen -> logo -> page is one surface and
+   the section's exit dissolve has no colour step to hide. The logo is the
+   supplied horizontal Polaris artwork (transparent SVG), used as is: no
+   filter, no blend, no recolour. */
+.film-end {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: var(--color-cream);
+  opacity: var(--film-end, 0);
+  pointer-events: none;
+}
+.film-end img { width: min(40vw, 70vh); height: auto; }
+
+/* Phones are meant to get a native 9:16 chain (ScrollCraft, PHONE_CHAIN).
+   Until those files exist, phones play the wide film and show all of it,
+   letterboxed onto the paper: `cover` on a tall screen would leave only a
+   narrow strip through the middle of each wide scene. Drop the `contain` line
+   when PHONE_CHAIN goes true. The scrub is shorter: a thumb covers less
+   ground per flick than a wheel does. */
 @media (max-width: 767px) {
-  .film-scroll { height: 340vh; }
-  .film-frame { object-fit: contain; }
+  .film-scroll { height: 560vh; }
+  .film-media { object-fit: contain; }
+  .film-end img { width: min(78vw, 46vh); }
 }
 
 /* The film has no frame, so its raw top and bottom edges met the paper as two
@@ -459,7 +490,8 @@ html:not(.js) .ink-art { opacity: 1; }
 
 .film-caption {
   position: absolute;
-  z-index: 2;
+  /* Above every leg layer (1-7) and the logo card (20). */
+  z-index: 30;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(1.5rem, 3.2vw, 2.8rem);
@@ -486,13 +518,12 @@ html:not(.js) .ink-art { opacity: 1; }
    that powers the entrance — so the two never fight. */
 .film-caption[data-on="true"] { opacity: 1; translate: 0 0; animation: caption-drift 7s ease-in-out 0.7s infinite; }
 /**
- * On a phone the caption moves out of the picture and under it.
+ * On a phone every caption sits in the same place: centred, low in the frame.
  *
  * The per-caption offsets are inline styles, chosen to sit clear of each
- * scene's subject in a full-bleed 16:9 composition. With the frame letterboxed
- * those coordinates are meaningless — so they are overridden here, which is the
- * one thing !important is actually for. Every caption lands in the same place:
- * centred in the paper below the frame.
+ * scene's subject in the 16:9 composition. The phone chain is composed
+ * differently (9:16), so those coordinates mean nothing there — they are
+ * overridden here, which is the one thing !important is actually for.
  */
 @media (max-width: 767px) {
   .film-caption {
