@@ -1,5 +1,6 @@
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import { nitro } from "nitro/vite";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import {
@@ -22,6 +23,11 @@ const QUANTA_ICONS_SHIM = fileURLToPath(
 
 export default defineConfig(({ mode }) => {
   const designInspectorEnabled = process.env.HF_DESIGN_INSPECTOR === "1" || mode === "design";
+  // Vercel sets VERCEL=1 during its builds. There the server runs as a Vercel
+  // Function built by Nitro instead of a Cloudflare Worker. Everywhere else
+  // (local dev, the Higgsfield/Cloudflare deploy) the Cloudflare setup stays.
+  // Force it locally with VERCEL=1 npm run build.
+  const onVercel = process.env.VERCEL === "1";
 
   return {
     resolve: {
@@ -34,15 +40,13 @@ export default defineConfig(({ mode }) => {
     // (`cloudflare:*` and `node:*` builtins stay external — the `cloudflare()`
     // plugin below owns that externalization itself; setting it here too
     // throws "incompatible with the Cloudflare Vite plugin" at config time.)
-    ssr: {
-      noExternal: true,
-    },
+    ssr: onVercel ? {} : { noExternal: true },
     plugins: [
       // Runs the actual Cloudflare Workers runtime (workerd) inside Vite dev/build
       // so `cloudflare:*` builtins (e.g. `cloudflare:workers` in bindings.server.ts)
       // resolve locally and D1/R2/KV bindings from wrangler.jsonc are available in
       // `vite dev` — not just after a real deploy. Must run before tanstackStart.
-      cloudflare({ viteEnvironment: { name: "ssr" } }),
+      onVercel ? null : cloudflare({ viteEnvironment: { name: "ssr" } }),
       // Material Symbols SVGs (the app icon set) import as React components via
       // `?react`. `icon: true` sizes them 1em; fill is forced to currentColor so
       // they color like text (the raw SVGs have no fill attribute). Keep the
@@ -73,6 +77,8 @@ export default defineConfig(({ mode }) => {
       tanstackStart({
         server: { entry: "server" },
       }),
+      // Nitro packages the SSR server for Vercel (preset auto-detected there).
+      onVercel ? nitro() : null,
       higgsfieldDesignInspectorVitePlugin(designInspectorEnabled),
       react({
         babel: {

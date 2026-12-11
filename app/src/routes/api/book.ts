@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { bindings } from "../../lib/bindings.server";
+import { db as getDb } from "../../lib/db.server";
 
 /**
  * POST /api/book — the booking pipeline.
  *
  * 1. Validate (types, required fields, honeypot).
- * 2. Insert into D1 `bookings` — capture is guaranteed even if email fails.
+ * 2. Insert into Supabase `bookings` — capture is guaranteed even if email fails.
  * 3. If RESEND_API_KEY is configured, send a notification to NOTIFY_TO and
  *    mark the row emailed=1. Booking succeeds either way.
  */
@@ -60,19 +61,28 @@ export const Route = createFileRoute("/api/book")({
         }
 
         const env = bindings();
-        const db = env.DB;
+        const db = getDb();
         if (!db) {
           return Response.json({ ok: false, code: "db_unavailable" }, { status: 500 });
         }
 
         const id = crypto.randomUUID();
-        await db
-          .prepare(
-            `INSERT INTO bookings (id, name, email, phone, company, preferred_date, timeslot, message, lang)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
-          )
-          .bind(id, name, email, phone || null, company || null, preferredDate, timeslot, message || null, lang)
-          .run();
+        try {
+          await db.insert("bookings", {
+            id,
+            name,
+            email,
+            phone: phone || null,
+            company: company || null,
+            preferred_date: preferredDate,
+            timeslot,
+            message: message || null,
+            lang,
+          });
+        } catch (error) {
+          console.error(error);
+          return Response.json({ ok: false, code: "db_unavailable" }, { status: 500 });
+        }
 
         let emailed = false;
         const key = env.RESEND_API_KEY;
@@ -105,7 +115,7 @@ export const Route = createFileRoute("/api/book")({
             emailed = false;
           }
           if (emailed) {
-            await db.prepare(`UPDATE bookings SET emailed = 1 WHERE id = ?1`).bind(id).run();
+            await db.update("bookings", { id }, { emailed: true }).catch(console.error);
           }
         }
 
