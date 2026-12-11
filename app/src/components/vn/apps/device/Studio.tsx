@@ -159,8 +159,16 @@ function AuroraLighting() {
           expensive. */}
       <pointLight position={[0, -13, 13]} intensity={2900} decay={2} color="#ffeed6" />
       {/* Teal rim, high and behind. Brand colour doing structural work, and the
-          one light deliberately left near full strength. */}
-      <pointLight position={[-9, 12, -15]} intensity={4600} decay={2} color="#3fb3a6" />
+          one light deliberately left near full strength.
+
+          Twice as far from the ring's centre as it was, at four-ish times the
+          intensity, so the phone presenting at the front is lit exactly as
+          before. It used to sit at (-9, 12, -15), which is where the hero
+          ring's tip now carries phones (see TIP in HeroOrbit.tsx): a tipped
+          phone passed within six units of it, caught 13x the light of any
+          resting phone, and the bloom flared it into glare. Further away, the
+          falloff across the ring is gentler and the worst case is ~3x. */}
+      <pointLight position={[-18, 28.5, -30]} intensity={10900} decay={2} color="#3fb3a6" />
       <pointLight position={[13, 2, -13]} intensity={2100} decay={2} color="#2a857f" />
       <ambientLight intensity={0.02} />
 

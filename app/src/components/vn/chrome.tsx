@@ -19,11 +19,18 @@ export function Nav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    // On the home page the hero holds still for a stretch of scroll while its
+    // phones rise past the copy (.vn-hero-pin-run, which has no height
+    // anywhere else). The bar stays open over the dark hero until that stretch
+    // is over, rather than closing over a hero that has not moved.
+    const onScroll = () => {
+      const pinned = document.querySelector<HTMLElement>(".vn-hero-pin-run")?.offsetHeight ?? 0;
+      setScrolled(window.scrollY > pinned + 24);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     setOpen(false);
@@ -69,7 +76,7 @@ export function Nav() {
       >
         DA
       </Link>
-      <span className="text-[0.7rem] text-navy/30">·</span>
+      <span className="lang-sep text-[0.7rem] text-navy/30">·</span>
       <Link
         to={counterpartPath(pathname, "en")}
         className="lang-btn"
@@ -84,17 +91,44 @@ export function Nav() {
 
   return (
     <>
-      <header className={`nav-shell ${scrolled ? "scrolled" : ""}`}>
-        <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between px-5 md:px-8">
+      <header className={`nav-shell ${scrolled ? "scrolled" : ""} ${open ? "menu-open" : ""}`}>
+        {/* Full width, so the logo sits in the corner rather than in from it.
+            From lg up it is three columns: logo pinned left, links on the
+            page's centre line, language and CTA pinned right. */}
+        <div className="flex h-[4.5rem] items-center justify-between px-5 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-x-8">
+          {/* The supplied Polaris artwork, never retyped. 180px is the
+              brand guide's minimum width for the horizontal lockup. From lg to
+              xl the centred links and the CTA leave it no room, so that band
+              gets the mark alone, the guide's lockup for space-constrained
+              placements. Two tones are stacked and crossfaded: cream over the
+              dark top of the home hero, navy everywhere else (applications.css,
+              "Over the dark top"). */}
           <Link
             to={pathFor("home", lang)}
-            className="flex items-baseline gap-3"
+            className="relative flex items-center lg:justify-self-start"
             aria-label="Virtus Nordic"
           >
-            <span className="font-logo text-2xl font-semibold leading-none text-navy">VN</span>
+            {(["dark", "light"] as const).map((tone) => (
+              <span key={tone} className="nav-logo" data-tone={tone} aria-hidden="true">
+                <img
+                  src={`/brand/polaris-horizontal-${tone === "dark" ? "navy" : "cream"}.svg`}
+                  alt=""
+                  width={515}
+                  height={105}
+                  className="block h-auto w-[180px] lg:hidden xl:block xl:w-[200px]"
+                />
+                <img
+                  src={`/brand/polaris-mark-${tone === "dark" ? "navy" : "cream"}.svg`}
+                  alt=""
+                  width={200}
+                  height={200}
+                  className="hidden h-11 w-11 lg:block xl:hidden"
+                />
+              </span>
+            ))}
           </Link>
 
-          <nav className="hidden items-center gap-7 lg:flex xl:gap-8" aria-label="Primary">
+          <nav className="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Primary">
             {links.map((l) => (
               <Link key={l.to} to={l.to} className="nav-link" data-active={isActive(l)}>
                 {l.label}
@@ -102,9 +136,13 @@ export function Nav() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-5 lg:flex">
+          <div className="hidden items-center gap-5 lg:flex lg:justify-self-end">
             {LangToggle}
-            <button type="button" onClick={booking.open} className="btn btn-fill btn-sm">
+            <button
+              type="button"
+              onClick={booking.open}
+              className="btn btn-fill btn-sm whitespace-nowrap"
+            >
               {t.nav.cta}
             </button>
           </div>
@@ -116,12 +154,14 @@ export function Nav() {
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
-              className="flex h-10 w-10 flex-col items-center justify-center gap-[5px]"
+              className="nav-burger flex h-10 w-10 flex-col items-center justify-center gap-[5px]"
             >
               <span
                 className={`block h-[1.5px] w-6 bg-navy transition-transform duration-300 ${open ? "translate-y-[6.5px] rotate-45" : ""}`}
               />
-              <span className={`block h-[1.5px] w-6 bg-navy transition-opacity duration-300 ${open ? "opacity-0" : ""}`} />
+              <span
+                className={`block h-[1.5px] w-6 bg-navy transition-opacity duration-300 ${open ? "opacity-0" : ""}`}
+              />
               <span
                 className={`block h-[1.5px] w-6 bg-navy transition-transform duration-300 ${open ? "-translate-y-[6.5px] -rotate-45" : ""}`}
               />
@@ -172,14 +212,22 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-5 pb-10 pt-2 md:px-8">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <div>
-            <p className="font-display text-lg font-medium uppercase tracking-[0.35em] text-navy">
-              Virtus Nordic
-            </p>
+            <img
+              src="/brand/polaris-horizontal-navy.svg"
+              alt="Virtus Nordic"
+              width={515}
+              height={105}
+              loading="lazy"
+              className="block h-auto w-[220px]"
+            />
             <p className="mt-3 max-w-xs text-sm text-navy/60">{t.footer.tagline}</p>
           </div>
           <div className="text-sm text-navy/70">
             <p>
-              <a href={`mailto:${CONTACT.EMAIL}`} className="underline decoration-teal-2/50 underline-offset-4 hover:text-navy">
+              <a
+                href={`mailto:${CONTACT.EMAIL}`}
+                className="underline decoration-teal-2/50 underline-offset-4 hover:text-navy"
+              >
                 {CONTACT.EMAIL}
               </a>
             </p>

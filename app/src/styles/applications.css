@@ -2449,8 +2449,67 @@
   inset: 0;
   z-index: 0;
 }
+
+/* The ring wraps around the copy: phones further away than the words pass
+   behind them, nearer ones in front (see CopyOccluder in HeroOrbit.tsx). That
+   needs the canvas ABOVE the copy in the page:
+
+     headline and CTAs (layer 0, in tree order) < devices (1)
+
+   with one exception. While the ring is at rest the CTAs sit above both (2):
+   no phone reaches them then, and on top is the safe place for something to
+   be clicked. Only while the scroll has the ring up (data-ring="flight", set
+   by the render loop) do they drop to the copy's depth with the headline:
+   hovered or not, since the pointer often rests on them while the page is
+   scrolled, and a phone in front must cover them.
+
+   The copy wrapper stops being a stacking context so its children can sit
+   either side of the canvas, and the hero becomes one, so those numbers are
+   local to it. Scoped to a running orbit: everywhere else (phones, no WebGL,
+   no JS, or a browser without :has) the copy stays above the devices as
+   before, which only means no phone ever passes in front of the words. */
+.vn-hero:has(> .vn-hero-devices[data-orbit="true"]) {
+  isolation: isolate;
+}
+.vn-hero:has(> .vn-hero-devices[data-orbit="true"]) .vn-hero-copy {
+  z-index: auto;
+}
+.vn-hero:has(> .vn-hero-devices[data-orbit="true"]) > .vn-hero-devices {
+  z-index: 1;
+}
+.vn-hero:has(> .vn-hero-devices[data-orbit="true"]):not([data-ring="flight"]) .vn-hero-ctas {
+  position: relative;
+  z-index: 2;
+}
+
+/* The hero holds still for one screen of scroll while the ring rises past the
+   copy and out of the top of the frame (HeroOrbit.tsx reads how far through
+   it the page is). The hero sticks to the top of its wrapper, and the spacer
+   after it is the distance it holds for; at the end the hero sits over the
+   spacer and the page scrolls on as normal.
+
+   Only where the orbit runs, and never under reduced motion, where the ring
+   does not move and the stretch would be a dead screen of scrolling. With
+   neither, the spacer has no height and the wrapper changes nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .vn-hero-pin:has(> .vn-hero > .vn-hero-devices[data-orbit="true"]) > .vn-hero {
+    position: sticky;
+    top: 0;
+  }
+  .vn-hero-pin:has(> .vn-hero > .vn-hero-devices[data-orbit="true"]) > .vn-hero-pin-run {
+    height: 100svh;
+  }
+}
 .vn-orbit canvas {
   display: block;
+  /* Phones the scroll carries up past the copy fade into the dark at the top
+     of the frame rather than sliding under the open header, where a bright
+     screen behind the nav made its links unreadable. Done by the band above
+     the headline (which never starts higher than 120px), so a phone passing
+     behind or in front of the words is always at full strength. Nothing in
+     the ring reaches this band at rest. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 44px, #000 120px);
+  mask-image: linear-gradient(to bottom, transparent 44px, #000 120px);
 }
 
 /* The accessible layer: real buttons, positioned by the render loop. Sits above
@@ -2690,14 +2749,41 @@ html[data-hero-look="gallery"] .nav-shell {
   box-shadow: none;
 }
 
-/* The fixed nav crosses the dark top of the gradient, where its navy text would
-   vanish, so it needs a solid ground here rather than the transparent-until-
-   scrolled treatment. Cream, not white: white is a colour the site does not use
-   anywhere else, and the bar reads as a foreign element against every other
-   page's off-white chrome. */
-html[data-hero-theme="dusk"] .nav-shell {
-  background: var(--color-cream);
-  box-shadow: 0 1px 0 rgba(28, 40, 53, 0.08);
+/* Over the dark top of the home hero the nav has no ground of its own: the
+   cream Polaris logo, links and controls sit straight on the gradient, so the
+   page opens without a pale band across its darkest part. Once the page
+   scrolls, the ordinary cream bar (.nav-shell.scrolled) takes over with the
+   navy logo. The gallery look is pale at the top, so it keeps navy throughout. */
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) {
+  --nav-ink: #f6f1e7;
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-logo[data-tone="light"] { opacity: 1; }
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-logo[data-tone="dark"] { opacity: 0; }
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-link { color: var(--nav-ink); }
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-link::after { background: var(--color-teal-3); }
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .lang-btn { color: rgba(246, 241, 231, 0.55); }
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .lang-btn[data-on="true"],
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .lang-btn:hover {
+  color: var(--nav-ink);
+  text-decoration-color: var(--color-teal-3);
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .lang-sep { color: rgba(246, 241, 231, 0.35); }
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .nav-burger span { background: var(--nav-ink); }
+/* The filled navy CTA would be a dark slab on a dark ground; on the gradient it
+   is drawn in outline, the same as the hero's own buttons. */
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .btn-fill {
+  background: transparent;
+  border-color: rgba(246, 241, 231, 0.5);
+  color: var(--nav-ink);
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) .btn-fill:hover {
+  background: var(--nav-ink);
+  border-color: var(--nav-ink);
+  color: var(--color-navy);
+  box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.45);
+}
+html[data-hero-theme="dusk"]:not([data-hero-look="gallery"]) .nav-shell:not(.scrolled):not(.menu-open) :focus-visible {
+  outline-color: var(--color-teal-3);
 }
 
 /* A hero cannot hold vertically-centred copy AND a full carousel below it — the

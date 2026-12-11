@@ -96,6 +96,266 @@ const STAGE = { y: -3, z: 33 };
 const STAGE_TAU = { in: 0.17, out: 0.24 };
 
 /**
+ * Scrolling the hero: the copy stays pinned for one screen of scroll while the
+ * ring rises up past it and out of the top of the frame. Scroll back up and it
+ * comes back down. Nothing moves on a timer; the scroll is the cause, which is
+ * what makes the motion read as one piece rather than a trick.
+ *
+ * Every phone follows its share of the lift on its own spring, a little under
+ * critically damped, so it lags, overshoots by about a tenth and settles. Far
+ * phones are given softer springs than near ones, so the near ones answer the
+ * scroll first: the same order as the parallax, which is what makes the ring
+ * read as a body with depth. Scrolling also spins the ring like a flywheel,
+ * and the spin coasts back to cruise.
+ *
+ * The depth is real. The copy (headline and CTAs) is given a place in the
+ * scene, COPY_Z, the ring's own centre, so the ring wraps around it.
+ * CopyOccluder writes the copy's glyphs and button outlines into the depth
+ * buffer there, and the canvas sits above the copy in the page. A phone nearer
+ * than COPY_Z paints over the words; one further away fails the depth test
+ * exactly where the letters are, so the real HTML text shows through it.
+ * Perspective does the rest: the near half of the ring moves further on screen
+ * for the same lift, so the front phones sweep up across the words and the far
+ * ones pass behind them.
+ *
+ * The pinned stretch itself is CSS (.vn-hero-pin in applications.css); this
+ * file only reads how far through it the page is.
+ */
+const COPY_Z = 0;
+
+const SCROLL = {
+  /** Scene units the ring rises over the pinned stretch: enough to carry the
+   *  farthest slot clear of the top of the frame. */
+  lift: 46,
+  /** Spring stiffness, back slot to front slot, in 1/s^2. */
+  stiffBack: 34,
+  stiffFront: 64,
+  /** Damping ratio. Under 1 is what gives the bop; at 0.55 a phone overshoots
+   *  a sudden stop by about a tenth of the distance and settles in a second. */
+  damping: 0.55,
+  /** Spin the scroll gives the ring: degrees per second added for each whole
+   *  pinned stretch scrolled, in either direction, and the time constant it
+   *  coasts back to cruise on, in seconds. */
+  spinGain: 50,
+  spinCoast: 1.2,
+  /** Pointer and staging stay off while a phone is further than this from its
+   *  resting height, in scene units: a phone in flight is not a target. */
+  restBand: 0.25,
+  /** Pitch a moving phone takes per scene unit per second of vertical speed,
+   *  in radians, and its limit: secondary motion, the phone leaning into its
+   *  own movement and rocking as the spring settles. */
+  tiltPerSpeed: 0.004,
+  tiltMax: 0.09,
+};
+
+/** At rest, the phones float on one slow wave that runs round the ring: each
+ *  peaks a little after the one ahead of it. Small enough never to reach the
+ *  copy; faded in after the entrance so it cannot jolt a phone as it merges. */
+const BOB = { amp: 0.45, period: 3.6, fadeIn: 3 };
+
+/** C2-smooth 0 -> 1, so nothing faded with it starts or stops with a jolt. */
+const smootherstep = (x: number) => {
+  const t = x < 0 ? 0 : x > 1 ? 1 : x;
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
+
+/** What CopyOccluder shares with the ring. */
+type CopyDepth = {
+  /** The copy's box (headline and CTAs) in canvas px, for keeping phones
+   *  behind it inert. Null until it has been measured. */
+  box: { l: number; t: number; r: number; b: number } | null;
+};
+
+/** `letterSpacing` on a 2D context is newer than some DOM typings. */
+type Ctx2D = CanvasRenderingContext2D & { letterSpacing?: string };
+
+/**
+ * Draws the hero copy's ink into a 2D canvas, white on transparent, exactly
+ * where the browser laid it out: every word of the headline and the CTA
+ * labels, and the CTA outlines. Each word is drawn at its own measured
+ * rectangle and scaled to that rectangle's width, so line breaks, balance,
+ * centring, letter-spacing and capitals are the browser's own rather than a
+ * re-implementation of them.
+ */
+function drawCopyMask(copy: HTMLElement, host: HTMLElement) {
+  const box = copy.getBoundingClientRect();
+  const hostBox = host.getBoundingClientRect();
+  if (!box.width || !box.height) return null;
+  const PAD = 8;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil((box.width + PAD * 2) * dpr);
+  canvas.height = Math.ceil((box.height + PAD * 2) * dpr);
+  const ctx = canvas.getContext("2d") as Ctx2D | null;
+  if (!ctx) return null;
+  ctx.scale(dpr, dpr);
+  ctx.translate(PAD - box.left, PAD - box.top);
+  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = "#fff";
+  ctx.lineJoin = "round";
+
+  // Every edge below gets half a pixel of growth all round, so a phone behind
+  // the copy never cuts into the anti-aliased edge of a letter or a line.
+  for (const btn of copy.querySelectorAll<HTMLElement>(".vn-hero-ctas > *")) {
+    const r = btn.getBoundingClientRect();
+    const cs = getComputedStyle(btn);
+    const bw = parseFloat(cs.borderTopWidth) || 0;
+    if (!r.width || !bw) continue;
+    ctx.lineWidth = bw + 1;
+    ctx.beginPath();
+    ctx.roundRect(
+      r.left + bw / 2,
+      r.top + bw / 2,
+      r.width - bw,
+      r.height - bw,
+      parseFloat(cs.borderTopLeftRadius) || 0,
+    );
+    ctx.stroke();
+  }
+
+  ctx.lineWidth = 1;
+  const range = document.createRange();
+  const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+    const el = n.parentElement;
+    if (!el) continue;
+    const cs = getComputedStyle(el);
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
+    const upper = cs.textTransform === "uppercase";
+    for (const m of n.data.matchAll(/\S+/g)) {
+      const at = m.index ?? 0;
+      range.setStart(n, at);
+      range.setEnd(n, at + m[0].length);
+      const r = range.getClientRects()[0];
+      if (!r || !r.width) continue;
+      const word = upper ? m[0].toUpperCase() : m[0];
+      const fm = ctx.measureText(word);
+      const asc = fm.fontBoundingBoxAscent;
+      const desc = fm.fontBoundingBoxDescent;
+      ctx.save();
+      ctx.translate(r.left, r.top + (r.height - (asc + desc)) / 2 + asc);
+      ctx.scale(r.width / fm.width, 1);
+      ctx.fillText(word, 0, 0);
+      ctx.strokeText(word, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  const l = box.left - hostBox.left;
+  const t = box.top - hostBox.top;
+  return {
+    canvas,
+    rect: { l: l - PAD, t: t - PAD, w: box.width + PAD * 2, h: box.height + PAD * 2 },
+    box: { l, t, r: l + box.width, b: t + box.height },
+  };
+}
+
+/**
+ * The copy's stand-in inside the scene: a plane at COPY_Z that writes depth
+ * where the headline and CTAs have ink and nothing else. It never writes
+ * colour, so it is invisible; all it does is stop a phone further away than
+ * the words from painting over them.
+ *
+ * Rebuilt whenever the copy could have moved: once the fonts and its entrance
+ * have settled (the entrance is held paused until the ring cues it, and
+ * `finished` waits for that), when it or the canvas resizes, when its text
+ * changes with the language toggle, and when a CTA's hover lift settles. The previous mask stays in place until the
+ * new one is ready, so a rebuild never leaves a gap.
+ */
+function CopyOccluder({ copyRef }: { copyRef: { current: CopyDepth } }) {
+  const mesh = useRef<THREE.Mesh>(null);
+  const { camera, size, gl } = useThree();
+  const [tex, setTex] = useState<THREE.CanvasTexture | null>(null);
+  const rectRef = useRef<{ l: number; t: number; w: number; h: number } | null>(null);
+  const buildRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const copy = document.querySelector<HTMLElement>(".vn-hero .vn-hero-copy");
+    if (!copy) return;
+    let disposed = false;
+    let ticket = 0;
+    let current: THREE.CanvasTexture | null = null;
+
+    const build = async () => {
+      const mine = ++ticket;
+      await document.fonts.ready;
+      const settling = copy
+        .getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+      await Promise.all(settling.map((a) => a.finished.catch(() => undefined)));
+      if (disposed || mine !== ticket) return;
+      const result = drawCopyMask(copy, gl.domElement);
+      if (!result) return;
+      const next = new THREE.CanvasTexture(result.canvas);
+      next.generateMipmaps = false;
+      next.minFilter = THREE.LinearFilter;
+      next.magFilter = THREE.LinearFilter;
+      current?.dispose();
+      current = next;
+      rectRef.current = result.rect;
+      copyRef.current.box = result.box;
+      setTex(next);
+    };
+    buildRef.current = () => void build();
+    void build();
+
+    const ro = new ResizeObserver(() => void build());
+    ro.observe(copy);
+    const mo = new MutationObserver(() => void build());
+    mo.observe(copy, { subtree: true, childList: true, characterData: true });
+    // A hovered CTA lifts a couple of pixels. The pointer often rests on one
+    // while the page is scrolled, so its outline in the mask has to follow it
+    // there and back, or a phone behind it would cut the line just under it.
+    const settle = () => void build();
+    copy.addEventListener("transitionend", settle);
+    copy.addEventListener("transitioncancel", settle);
+    return () => {
+      disposed = true;
+      ro.disconnect();
+      mo.disconnect();
+      copy.removeEventListener("transitionend", settle);
+      copy.removeEventListener("transitioncancel", settle);
+      current?.dispose();
+    };
+  }, [gl, copyRef]);
+
+  // A wider or taller canvas moves the copy relative to it even when the
+  // copy's own box does not change.
+  useEffect(() => {
+    buildRef.current();
+  }, [size.width, size.height]);
+
+  useFrame(() => {
+    const m = mesh.current;
+    const r = rectRef.current;
+    if (!m || !r) return;
+    // The frustum's half-height at the copy's depth; the camera looks straight
+    // down -z, so canvas px map onto that plane linearly.
+    const halfH =
+      (camera.position.z - COPY_Z) *
+      Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360);
+    const halfW = halfH * (size.width / size.height);
+    m.position.set(
+      ((r.l + r.w / 2) / size.width) * 2 * halfW - halfW,
+      halfH - ((r.t + r.h / 2) / size.height) * 2 * halfH,
+      COPY_Z,
+    );
+    m.scale.set((r.w / size.width) * 2 * halfW, (r.h / size.height) * 2 * halfH, 1);
+  });
+
+  if (!tex) return null;
+  return (
+    // Drawn first, so its depth is in place before any phone is tested
+    // against it.
+    <mesh ref={mesh} renderOrder={-10} frustumCulled={false}>
+      <planeGeometry args={[1, 1]} />
+      <meshBasicMaterial map={tex} alphaTest={0.5} colorWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+/**
  * The entrance: a conveyor feeding a whirling ring, one phone at a time.
  *
  * Every phone travels the same straight, fixed line: off-screen left to the
@@ -197,6 +457,10 @@ const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
  * timer if the models never arrive.
  */
 const HERO_CUE_AT = BOARD_END + 0.4;
+
+/** When the resting float starts to fade in: once the entrance spin has
+ *  mostly settled, so it never jolts a phone that is still merging. */
+const BOB_FROM = BOARD_END + INTRO.decay;
 
 /** Hands the hero its copy. Written straight to the DOM from the render loop
  *  rather than lifted into React state: it fires once, mid-animation, and a
@@ -304,23 +568,36 @@ function Device({
   index,
   screenTexture,
   spinRef,
+  speedRef,
   clockRef,
+  progressRef,
+  homeRef,
   easing,
   hits,
   stagedRef,
+  copyRef,
   reduced,
 }: {
   index: number;
   screenTexture: string;
   /** Total degrees the lap has turned since the ring appeared. */
   spinRef: { current: number };
+  /** The lap's speed right now in degrees per second, scroll spin included. */
+  speedRef: { current: number };
   /** Seconds since the whole formation appeared. Shared, so the entrance is one
    *  piece of choreography rather than five. */
   clockRef: { current: number };
+  /** How far through the hero's pinned stretch the page is scrolled, 0..1. */
+  progressRef: { current: number };
+  /** Per device, whether it is home: at its own height in the ring rather than
+   *  lifted by the scroll. Written here, read by Ring. */
+  homeRef: { current: boolean[] };
   easing: Float32Array;
   hits: { current: Hit[] };
   /** Index of the device currently held at centre stage, or null. */
   stagedRef: { current: number | null };
+  /** The copy's place in the scene; see CopyOccluder. */
+  copyRef: { current: CopyDepth };
   reduced: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
@@ -332,12 +609,18 @@ function Device({
   /** 0 = in the ring, 1 = at centre stage. Its own value per device, so several
    *  can be mid-flight at once when the pointer moves between them. */
   const focus = useRef(0);
+  /** This phone's scroll lift in scene units, and how fast it is changing: one
+   *  spring per phone (see SCROLL). Null until the first frame. */
+  const spring = useRef<{ y: number; v: number } | null>(null);
 
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
 
     const clock = clockRef.current;
+    // Clamped like the lap advance: a backgrounded tab must not teleport a
+    // device on return.
+    const dt = Math.min(delta, 0.1);
     const n = APPLICATIONS.length;
     const phase = spinRef.current / 360 + index / n;
     const u = phase - Math.floor(phase);
@@ -346,17 +629,52 @@ function Device({
     // same easing lurched the ring in bursts, five per lap. Weighting it by
     // cruise-speed / lap-speed makes the fast ring turn uniformly and hands the
     // dwell back exactly as smoothly as the speed decays. The two curves agree
-    // at u = 0 and u = 1, so the blend cannot jump at a lap boundary.
-    const w = reduced ? 1 : ORBIT.speed / lapSpeed(clock);
+    // at u = 0 and u = 1, so the blend cannot jump at a lap boundary. The lap
+    // speed includes any spin the scroll has given the ring, for the same
+    // reason.
+    const w = reduced ? 1 : ORBIT.speed / speedRef.current;
     const aLin = u * 2 * Math.PI;
     const a = aLin + (sampleEasing(easing, u) * 2 * Math.PI - aLin) * w;
+
+    // The scroll lift: this phone's spring, pulled towards its share of the
+    // rise. Near phones get the stiffer springs (depth runs from 0 at the back
+    // of the ring to 1 at the front), so they answer the scroll first.
+    const goal = reduced ? 0 : SCROLL.lift * progressRef.current;
+    let s = spring.current;
+    if (!s) {
+      // Start where the page already is, so a page restored part-way down
+      // the hero does not launch every phone from the floor.
+      s = spring.current = { y: goal, v: 0 };
+    } else {
+      const depth = (Math.cos(a) + 1) / 2;
+      const k = SCROLL.stiffBack + (SCROLL.stiffFront - SCROLL.stiffBack) * depth;
+      const c = 2 * SCROLL.damping * Math.sqrt(k);
+      // Fixed sub-steps, so the spring behaves the same at any frame rate.
+      const steps = Math.max(1, Math.ceil(dt * 240));
+      const h = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        s.v += (k * (goal - s.y) - c * s.v) * h;
+        s.y += s.v * h;
+      }
+    }
+    const lift = s.y;
+    const home = Math.abs(lift) < SCROLL.restBand;
+    homeRef.current[index] = home;
+
+    // At rest the ring floats on one slow wave: each phone peaks a little
+    // after the one ahead of it.
+    const bob = reduced
+      ? 0
+      : BOB.amp *
+        smootherstep((clock - BOB_FROM) / BOB.fadeIn) *
+        Math.sin((clock / BOB.period) * 2 * Math.PI - a);
 
     // The ring never stops for a hover, and this device never stops travelling
     // along it. Staging is a blend AWAY from a position that keeps advancing
     // underneath — which is what lets it land back in formation, in the right
     // place, however long it was held out.
     const ox = Math.sin(a) * ORBIT.radius;
-    const oy = Math.sin(a) * ORBIT.radius * ORBIT.rise + ORBIT.centreY;
+    const oy = Math.sin(a) * ORBIT.radius * ORBIT.rise + ORBIT.centreY + lift + bob;
     const oz = Math.cos(a) * ORBIT.radius;
 
     // This device's crossing, 0 -> 1, timed to end at the exact moment its own
@@ -373,11 +691,11 @@ function Device({
       // device has not reached yet.
       focus.current = 0;
     } else {
-      const target = stagedRef.current === index ? 1 : 0;
+      // Nor while the scroll has it up out of the ring: a hover lets go of a
+      // phone as the scroll lifts it away.
+      const target = stagedRef.current === index && home ? 1 : 0;
       const tau = target === 1 ? STAGE_TAU.in : STAGE_TAU.out;
-      // Clamped like the lap advance: a backgrounded tab must not teleport a
-      // device on return.
-      focus.current += (target - focus.current) * (1 - Math.exp(-Math.min(delta, 0.1) / tau));
+      focus.current += (target - focus.current) * (1 - Math.exp(-dt / tau));
       if (Math.abs(target - focus.current) < 0.001) focus.current = target;
     }
     // Smoothstep on top of the exponential approach, so the flight eases out of
@@ -398,12 +716,14 @@ function Device({
       // does not move — the SLOT arrives at the gate as the phone does — which
       // is what makes the line read as a belt. The earlier version aimed each
       // phone at its own whirling slot, and the flights wobbled and bunched.
+      // Lifted with the rest of the ring, so a page that is already scrolled
+      // boards in line.
       //
       // Frustum width measured on the gate's plane, since that is where the
       // phone is when "off the edge of the frame" has to be true.
       const halfWidth = (ORBIT.cameraZ - GATE.z) * tanHalfFov * (size.width / size.height);
       const ex = -(halfWidth + INTRO.margin);
-      g.position.set(ex + (GATE.x - ex) * entry, GATE.y, GATE.z);
+      g.position.set(ex + (GATE.x - ex) * entry, GATE.y + lift, GATE.z);
     } else {
       g.position.set(rx, ry, rz);
     }
@@ -419,7 +739,24 @@ function Device({
     // because the rotation is set absolutely every frame; the unwrapped angle
     // an earlier version needed existed only for a partial multiplier over this
     // term, and the multiplier is gone.
-    g.rotation.set(0, a + (turnToCamera(a) + Math.PI * 2) * e, 0);
+    //
+    // Plus two leans, both about the world's x axis (Euler order is XYZ, so
+    // whatever the phone's heading) and both fading out as a phone flies to
+    // centre stage, which squares it up:
+    // - Height. A lifted phone tips its top towards the viewer by half the
+    //   angle it has been raised through, as seen from the camera. Half,
+    //   because a mirror turns a reflection through twice its own tilt: this
+    //   keeps every reflection on the glossy backs where it is at rest. Without
+    //   it a raised phone, seen from below, mirrored the environment's bright
+    //   teal strip across its whole back and the bloom turned it into a glow.
+    // - Speed. Secondary motion: a rising phone tips its face up into the
+    //   climb, and rocks through level as its spring settles.
+    const lean = 0.5 * Math.atan2(lift, camera.position.z - g.position.z);
+    const pitch = Math.max(
+      -SCROLL.tiltMax,
+      Math.min(SCROLL.tiltMax, -s.v * SCROLL.tiltPerSpeed),
+    );
+    g.rotation.set((lean + pitch) * (1 - e), a + (turnToCamera(a) + Math.PI * 2) * e, 0);
 
     // Apparent height from the perspective divide, so a hit area shrinks with
     // its device as it travels to the back of the orbit.
@@ -438,7 +775,7 @@ function Device({
       el.style.width = `${Math.round(w)}px`;
       el.style.height = `${Math.round(h)}px`;
       el.style.zIndex = String(z - Math.round(dist));
-      return dist;
+      return { l: x - w / 2, t: y - h / 2, r: x + w / 2, b: y + h / 2 };
     };
 
     // Track the accessible control to the device you can see.
@@ -446,7 +783,7 @@ function Device({
     if (!el) return;
     // Depth-sort the controls so the front device wins the pointer where two
     // overlap on screen, matching what the viewer sees.
-    place(el, g.position, 1000);
+    const box = place(el, g.position, 1000);
     // Hide the control while its device is on the far side and facing away:
     // clicking a phone you are seeing the back of is not a meaningful target.
     // Tested against the rotation actually rendered rather than the orbit angle,
@@ -458,10 +795,27 @@ function Device({
     // though the thing on screen is squared up at centre stage — and switching
     // its control off there would drop the hover and fling it home.
     //
-    // And never before the device has arrived, or while the ring is still
-    // whipping round — yanking a device to centre stage out of a formation
-    // doing better than a lap a second reads as a glitch, not a hover.
-    const inert = entry < 1 || (!reduced && lapSpeed(clock) > ORBIT.speed * INTRO.grabbable);
+    // And never before the device has arrived, while the ring is whipping
+    // round, or while the scroll has it up out of the ring — yanking a device
+    // to centre stage out of a formation in motion reads as a glitch, not a
+    // hover.
+    //
+    // Nor while it is behind the copy. The words are in front of it, so the
+    // pointer belongs to them: reading or selecting the headline must not pull
+    // a phone out through it.
+    const copy = copyRef.current.box;
+    const behindCopy =
+      g.position.z < COPY_Z &&
+      copy !== null &&
+      box.l < copy.r &&
+      box.r > copy.l &&
+      box.t < copy.b &&
+      box.b > copy.t;
+    const inert =
+      entry < 1 ||
+      !home ||
+      behindCopy ||
+      (!reduced && speedRef.current > ORBIT.speed * INTRO.grabbable);
     const facingAway = (Math.cos(g.rotation.y) < -0.35 && e < 0.02) || inert;
     el.style.pointerEvents = facingAway ? "none" : "auto";
     el.style.opacity = facingAway ? "0" : "1";
@@ -498,10 +852,12 @@ function Device({
 function Ring({
   hits,
   stagedRef,
+  progressRef,
   reduced,
 }: {
   hits: { current: Hit[] };
   stagedRef: { current: number | null };
+  progressRef: { current: number };
   reduced: boolean;
 }) {
   const easing = useOrbitEasing();
@@ -509,40 +865,76 @@ function Ring({
    *  exactly mergeTime(k). Static but composed under reduce: an arrangement
    *  where all five are visible rather than stacking behind one another. */
   const spinRef = useRef(reduced ? 18 : SPIN_FROM);
+  /** The lap's speed right now, degrees per second: lapSpeed plus the spin the
+   *  scroll has given it. */
+  const speedRef = useRef(reduced ? ORBIT.speed : lapSpeed(0));
+  /** The scroll's share of that speed. Every bit of scroll adds to it and it
+   *  coasts back to nothing: a flywheel. */
+  const boost = useRef(0);
+  const lastProgress = useRef<number | null>(null);
   /** Seconds of entrance elapsed, counted from the moment the models were
    *  ready. Everything in the entrance is timed off this one value. */
   const clockRef = useRef(0);
   /** The copy is cued once, partway through the spin. */
   const cued = useRef(false);
+  /** Filled in by CopyOccluder once it has measured the copy. */
+  const copyRef = useRef<CopyDepth>({ box: null });
+  const homeRef = useRef<boolean[]>(APPLICATIONS.map(() => true));
+  /** Whether the CTAs are currently handed to the depth test; see below. */
+  const flying = useRef(false);
 
   useFrame((_, delta) => {
     if (reduced) return;
     // Clamp delta so a backgrounded tab does not jump the orbit on return.
     const dt = Math.min(delta, 0.1);
     clockRef.current += dt;
+    const p = progressRef.current;
+    if (lastProgress.current !== null) {
+      boost.current += SCROLL.spinGain * Math.abs(p - lastProgress.current);
+    }
+    lastProgress.current = p;
+    boost.current *= Math.exp(-dt / SCROLL.spinCoast);
     // The lap runs from the ring's first frame — the whole entrance happens
     // inside an already-spinning system — and it never stops for the pointer
     // either: freezing it on hover made the hero look broken for as long as the
     // pointer rested anywhere near a device.
-    spinRef.current += dt * lapSpeed(clockRef.current);
+    speedRef.current = lapSpeed(clockRef.current) + boost.current;
+    spinRef.current += dt * speedRef.current;
     if (!cued.current && clockRef.current >= HERO_CUE_AT) {
       cued.current = true;
       cueHeroCopy();
+    }
+
+    // Where the CTAs sit. At rest they stay above the canvas: no phone reaches
+    // them there, and on top is the safe place for something to be clicked.
+    // While the scroll has the ring up they drop to the copy's own depth like
+    // the headline, so a near phone sweeping past goes in front of them as
+    // well as the words. The switch happens with every phone at home, where
+    // none of them reaches the CTAs, so it is never seen.
+    const up = p > 0 || homeRef.current.some((home) => !home);
+    if (up !== flying.current) {
+      flying.current = up;
+      document.querySelector(".vn-hero")?.setAttribute("data-ring", up ? "flight" : "rest");
     }
   });
 
   return (
     <>
+      <CopyOccluder copyRef={copyRef} />
       {APPLICATIONS.map((app, i) => (
         <Device
           key={app.id}
           index={i}
           screenTexture={plateUrl(app.id)}
           spinRef={spinRef}
+          speedRef={speedRef}
           clockRef={clockRef}
+          progressRef={progressRef}
+          homeRef={homeRef}
           easing={easing}
           hits={hits}
           stagedRef={stagedRef}
+          copyRef={copyRef}
           reduced={reduced}
         />
       ))}
@@ -622,6 +1014,37 @@ export function HeroOrbit({
     };
   }, [reduced]);
 
+  /**
+   * How far through the hero's pinned stretch the page has been scrolled, 0
+   * at the top and 1 at the end. The stretch is a spacer after the hero
+   * (.vn-hero-pin-run) that the sticky hero holds still over; see
+   * applications.css. Read on scroll and written to a ref, like everything
+   * else the render loop reads.
+   */
+  const progressRef = useRef(0);
+
+  useEffect(() => {
+    if (reduced) return;
+    const run = document.querySelector<HTMLElement>(".vn-hero-pin-run");
+    const pin = run?.parentElement;
+    if (!run || !pin) return;
+    // The first few pixels do nothing, so a page left a hair short of the top
+    // still has its ring at home, and hoverable.
+    const DEAD = 16;
+    const read = () => {
+      const length = run.offsetHeight - DEAD;
+      progressRef.current =
+        length > 0 ? clamp01((-pin.getBoundingClientRect().top - DEAD) / length) : 0;
+    };
+    read();
+    window.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("resize", read);
+    return () => {
+      window.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
+    };
+  }, [reduced]);
+
   const stage = (index: number | null) => {
     if (stagedRef.current === index) return;
     stagedRef.current = index;
@@ -664,7 +1087,10 @@ export function HeroOrbit({
         // an MSAA backbuffer and paid a resolve every frame for no antialiasing
         // at all (the composer's own targets are `multisampling={0}`).
         gl={{ antialias: false, alpha: true }}
-        style={{ background: "transparent" }}
+        // The canvas sits above the headline in the page (see CopyOccluder), so
+        // it must let the pointer through to the words. Nothing in the scene
+        // is clicked directly; the button list below is the interaction.
+        style={{ background: "transparent", pointerEvents: "none" }}
         // Decorative: the accessible content is the button list below.
         aria-hidden="true"
       >
@@ -675,7 +1101,7 @@ export function HeroOrbit({
             as a line. Mounting Ring is therefore the starting gun, and its
             clock starts from zero at that moment. */}
         <Suspense fallback={null}>
-          <Ring hits={hits} stagedRef={stagedRef} reduced={reduced} />
+          <Ring hits={hits} stagedRef={stagedRef} progressRef={progressRef} reduced={reduced} />
         </Suspense>
       </Canvas>
 

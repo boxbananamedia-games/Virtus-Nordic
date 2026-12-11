@@ -5,62 +5,118 @@ import { onScrollFrame } from "../../lib/scroll-sync";
 /**
  * ScrollCraft — "The reality" scroll film.
  *
- * Six chained Seedance 2.0 clips (cafe -> train -> intersection -> window ->
- * bedroom -> phone screen) pre-sliced into a WebP frame sequence. Scroll
- * position through this tall section scrubs the sequence on a <canvas>,
- * Apple-product-page style. The final frames crossfade into real screenshots
- * of this site, so the film ends on Virtus Nordic — on the phone.
+ * Seven Seedance 2.0 legs that together are ONE continuous forward take: bus
+ * stop -> cafe -> train -> crossing -> canteen -> living room -> a phone in the
+ * dark, ending on its blank screen, where the Polaris logo lands. Each leg was
+ * rendered from the previous leg's actual last frame, so every seam is the same
+ * picture on both sides and the camera never reverses across one. Prompts and
+ * the generator live in art-source/scroll-world/.
  *
- * Fallbacks: prefers-reduced-motion and no-JS both show the final still.
+ * Scroll scrubs video.currentTime, not a frame sequence. The old canvas film
+ * shipped 96 stills for ~55 seconds of footage — under two frames a second,
+ * snapped to the nearest one, which is what made it read as a slideshow. Video
+ * keeps every frame, and the playhead is eased toward the scroll target rather
+ * than set to it, so a wheel notch becomes a glide instead of a jump.
+ *
+ * Scope: everything here is local to the section. No document-level styles, and
+ * the animation loop only runs while the playhead is still travelling — once it
+ * settles it stops, so the film costs nothing while it is off screen.
+ *
+ * Fallbacks: prefers-reduced-motion and no-JS show the closing caption.
  */
 
-/**
- * 96 frames at 1120x630, halved from the 191 at 1568x882 the sequence was
- * baked at. Both dimensions matter and for different reasons: the count is
- * bytes over the wire, the resolution is bitmap memory. At the old size a
- * single decoded frame was 5.3MB, so holding the sequence cost about a
- * gigabyte; at this one it is 2.8MB, and only a window of them is ever
- * resident (see the cache below).
- *
- * 96 frames across the section's ~5460px of scrub is one frame per ~57px,
- * which is under a scroll notch — the film reads as continuous. Caption
- * timings are fractions of scroll progress, not frame indices, so they land on
- * the same beats regardless of the count.
- */
-export const CRAFT_FRAME_COUNT = 96;
-export const CRAFT_FRAME_W = 1120;
-export const CRAFT_FRAME_H = 630;
+export const FILM_LEGS = 7;
 
-/* Scroll-progress at which each caption BEGINS (share of total scrub). The
-   first clip (cafe) plays caption-free — nothing shows until p passes
-   CAPTION_STARTS[0], clear of the logo/scene reveal — then each caption runs
-   until the next one begins, and the finale (last) holds until it fades out.
-   The five captions are spread across the remaining clips, same order. */
-const CAPTION_STARTS = [0.11, 0.27, 0.4, 0.55, 0.67];
+/** Relative scroll share per leg. More share = a slower, longer dwell. */
+const LEG_WEIGHTS = [1, 1, 1, 1, 1, 1, 1.15];
 
-/* Deliberate in-film caption placements — one per beat, each clear of the
-   scene's main motif: cafe (subject right) -> lower-left; train (passengers
-   mid/low) -> top-left; intersection (crowd low) -> top-right; bedroom
-   (person right of centre) -> centre-left; finale -> lower-centre, fading
-   out before the site reveal completes. */
+/** Share of the scrub held after the last leg, on the blank screen, while the
+ *  logo lands and before the section dissolves into the page. */
+const END_HOLD = 0.08;
+
+/** Seam dissolve, as a share of the incoming leg. The seams are already the
+ *  same frame; this only hides Seedance's slight colour drift at the handoff. */
+const SEAM = 0.06;
+
+/** Easing time constant for the playhead, in ms. Time-based, so it feels the
+ *  same at 60Hz and 120Hz. */
+const TAU_MS = 110;
+
+/** A jump bigger than this (in legs) — an anchor link, a reload mid-page — is
+ *  snapped to instead of eased, rather than fast-forwarding through the film. */
+const SNAP_LEGS = 1.5;
+
+/** Legs ahead of and behind the playhead that are fetched in advance. */
+const AHEAD = 2;
+const BEHIND = 1;
+
+const BOUNDS: number[] = (() => {
+  const total = LEG_WEIGHTS.reduce((a, b) => a + b, 0);
+  const out: number[] = [];
+  let acc = 0;
+  for (const w of LEG_WEIGHTS) {
+    out.push(acc / total);
+    acc += w;
+  }
+  out.push(1);
+  return out;
+})();
+
+/** Section progress (0..1) -> playhead in legs (0..FILM_LEGS). */
+function playheadAt(p: number) {
+  const f = Math.min(1, Math.max(0, p / (1 - END_HOLD)));
+  let i = 0;
+  while (i < FILM_LEGS - 1 && f >= BOUNDS[i + 1]) i += 1;
+  return i + (f - BOUNDS[i]) / (BOUNDS[i + 1] - BOUNDS[i]);
+}
+
+/** Playhead (legs) -> section progress. Used to cue captions to scenes. */
+function progressAt(leg: number) {
+  const i = Math.min(FILM_LEGS - 1, Math.floor(leg));
+  return (BOUNDS[i] + (leg - i) * (BOUNDS[i + 1] - BOUNDS[i])) * (1 - END_HOLD);
+}
+
+/* Where each caption BEGINS, as a position in the film (leg index + share of
+   that leg). Each runs until the next begins; the last holds until the logo
+   arrives. The bus stop plays caption-free so the scene can land first. */
+const CAPTION_STARTS = [1.12, 2.12, 3.12, 5.08, 6.3].map(progressAt);
+const FINALE_OUT = 1 - END_HOLD * 0.9;
+
+/* One placement per caption, each clear of its scene's subject: cafe, train,
+   crossing, living room, and the push-in to the phone. */
 const CAPTION_POS: React.CSSProperties[] = [
   { left: "7%", bottom: "13%", textAlign: "left", maxWidth: "34rem" },
   { left: "7%", top: "12%", textAlign: "left", maxWidth: "32rem" },
   { right: "7%", top: "12%", textAlign: "right", maxWidth: "32rem" },
-  { left: "7%", top: "44%", textAlign: "left", maxWidth: "26rem" },
+  { left: "7%", top: "12%", textAlign: "left", maxWidth: "30rem" },
   // Centred via left/right:0 + margin auto (not translateX) so the caption's
   // entrance/drift animations own `transform` without fighting a static offset.
   { left: 0, right: 0, margin: "0 auto", bottom: "12%", textAlign: "center", maxWidth: "38rem" },
 ];
 
-const framePath = (i: number) => `/scroll/f${String(i).padStart(3, "0")}.webp`;
+/* Phones are meant to get their own chain, rendered natively in 9:16 and
+   composed for a tall screen rather than cropped out of the wide film. Those
+   files (`leg-i-m.mp4` / `leg-i-m.webp`) do not exist yet, so until they do,
+   phones play the wide film letterboxed (styles.css, "scroll film"). Flip this
+   to true once all seven tall pairs are in public/film/, and drop the phone
+   `object-fit: contain` rule at the same time. */
+const PHONE_CHAIN = false;
+const MOBILE_MQ = "(max-width: 767px)";
+const clipSrc = (i: number, mobile: boolean) =>
+  `/film/leg-${i}${mobile && PHONE_CHAIN ? "-m" : ""}.mp4`;
+const posterSrc = (i: number, mobile: boolean) =>
+  `/film/leg-${i}${mobile && PHONE_CHAIN ? "-m" : ""}.webp`;
+
+const smoothstep = (x: number) => {
+  const t = Math.min(1, Math.max(0, x));
+  return t * t * (3 - 2 * t);
+};
+
 export function ScrollCraft() {
   const { t } = useLang();
   const outerRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const lastDrawnRef = useRef(-1);
-  const targetRef = useRef(0);
+  const legRefs = useRef<(HTMLDivElement | null)[]>([]);
   const captionIdxRef = useRef(-1);
   const [caption, setCaption] = useState(-1);
   const finaleFadeRef = useRef(false);
@@ -72,174 +128,167 @@ export function ScrollCraft() {
       setStaticMode(true);
       return;
     }
-
     const outer = outerRef.current;
-    const canvas = canvasRef.current;
-    if (!outer || !canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      setStaticMode(true);
-      return;
+    const stage = stageRef.current;
+    const layers = legRefs.current;
+    if (!outer || !stage || layers.length < FILM_LEGS || layers.some((l) => !l)) return;
+
+    const mobile = window.matchMedia(MOBILE_MQ).matches;
+    // Phone decoders pay for every frame between a keyframe and the seek
+    // target, so a coarser step there means fewer decodes per flick.
+    const SEEK_EPS = mobile ? 0.03 : 1 / 60;
+
+    const videos: (HTMLVideoElement | null)[] = Array(FILM_LEGS).fill(null);
+    const ready: boolean[] = Array(FILM_LEGS).fill(false);
+    const urls: string[] = [];
+    const requested = new Set<number>();
+    const controllers: AbortController[] = [];
+    let disposed = false;
+    let armed = false;
+    let userReady = false;
+
+    /* iOS will not paint a seeked frame from a muted video that has never
+       played. Priming it (play -> pause) inside the first touch fixes that; on
+       desktop it is unnecessary and skipped. */
+    const prime = (v: HTMLVideoElement) => {
+      if (!mobile) return;
+      const run = v.play();
+      if (run) run.then(() => v.pause()).catch(() => {});
+    };
+    const onFirstGesture = () => {
+      userReady = true;
+      for (const v of videos) if (v) prime(v);
+    };
+    if (mobile) {
+      window.addEventListener("touchstart", onFirstGesture, { once: true, passive: true });
     }
 
-    /**
-     * Frames are held in a window around the playhead, not all at once.
-     *
-     * Every frame is CRAFT_FRAME_W x CRAFT_FRAME_H of RGBA once decoded, so
-     * retaining the whole sequence — which is what an array of every loaded
-     * Image amounts to — reserved the better part of a gigabyte of bitmap.
-     * Machines without a discrete GPU pay that out of system memory, evict
-     * under pressure, and then re-decode mid-scrub, which is precisely when
-     * they can least afford it.
-     *
-     * FETCH is how far ahead and behind frames are pulled in; KEEP is how far
-     * they survive. The gap between them is hysteresis: without it, a playhead
-     * resting on a boundary would drop and re-fetch the same frame every few
-     * pixels of scroll.
-     */
-    const FETCH = 12;
-    const KEEP = 18;
-
-    type Frame = ImageBitmap | HTMLImageElement;
-    const cache = new Map<number, Frame>();
-    const inflight = new Map<number, AbortController>();
-    /** Frames the server would not give us. Remembered because a completed
-     *  fetch re-runs syncWindow, and a frame that is neither cached nor in
-     *  flight looks exactly like one that has not been asked for yet — so
-     *  without this, one 404 becomes an unbounded retry loop. */
-    const failed = new Set<number>();
-
-    const release = (frame: Frame) => {
-      // ImageBitmap frees on demand; an <img> only when nothing references it,
-      // and dropping the src is what lets the decoded copy go early.
-      if (typeof ImageBitmap !== "undefined" && frame instanceof ImageBitmap) frame.close();
-      else (frame as HTMLImageElement).src = "";
-    };
-
-    const draw = (index: number) => {
-      const want = Math.min(CRAFT_FRAME_COUNT - 1, Math.max(0, index));
-      // Nearest resident frame in EITHER direction. The old code walked
-      // downwards on the assumption that everything below the playhead was
-      // loaded; with a window that no longer holds, and the nearest frame is
-      // as likely to be above as below.
-      let best = -1;
-      let bestDist = Infinity;
-      for (const i of cache.keys()) {
-        const d = Math.abs(i - want);
-        if (d < bestDist) {
-          bestDist = d;
-          best = i;
-        }
-      }
-      if (best < 0 || best === lastDrawnRef.current) return;
-      const frame = cache.get(best);
-      if (!frame) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
-      lastDrawnRef.current = best;
-    };
-
-    let disposed = false;
-
-    const fetchFrame = async (i: number) => {
-      if (cache.has(i) || inflight.has(i) || failed.has(i)) return;
+    /* Clips are fetched whole and played from a blob URL. A blob is always
+       seekable; a file served without byte-range support pins seekable to
+       [0,0] and every seek lands on frame 0. */
+    const load = (i: number) => {
+      if (requested.has(i) || i < 0 || i >= FILM_LEGS) return;
+      requested.add(i);
       const ac = new AbortController();
-      inflight.set(i, ac);
-      try {
-        const res = await fetch(framePath(i), { signal: ac.signal });
-        if (!res.ok) {
-          failed.add(i);
-          return;
-        }
-        const blob = await res.blob();
-        let frame: Frame;
-        if (typeof createImageBitmap === "function") {
-          frame = await createImageBitmap(blob);
-        } else {
-          const img = new Image();
-          img.decoding = "async";
-          img.src = framePath(i);
-          await img.decode().catch(() => {});
-          frame = img;
-        }
-        if (disposed || Math.abs(i - targetRef.current) > KEEP) {
-          release(frame);
-          return;
-        }
-        cache.set(i, frame);
-        // Repaint if this is a better answer than what is on the canvas.
-        if (Math.abs(targetRef.current - i) < Math.abs(targetRef.current - lastDrawnRef.current)) {
-          draw(targetRef.current);
-        }
-      } catch {
-        // Abort is expected when the window moves on; anything else means the
-        // frame is not coming, and retrying it in a loop helps nobody.
-        if (!ac.signal.aborted) failed.add(i);
-      } finally {
-        inflight.delete(i);
-        // Top the window back up. Without this the window only advanced when
-        // the playhead moved, so coming to rest left it holding just the few
-        // frames the last tick had room to start — and the next flick had
-        // nothing buffered to scrub through.
-        syncWindow();
+      controllers.push(ac);
+      fetch(clipSrc(i, mobile), { signal: ac.signal })
+        .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+        .then((blob) => {
+          if (disposed) return;
+          const url = URL.createObjectURL(blob);
+          urls.push(url);
+          const v = document.createElement("video");
+          v.className = "film-media film-video";
+          v.muted = true;
+          v.playsInline = true;
+          v.preload = "auto";
+          v.disablePictureInPicture = true;
+          v.setAttribute("muted", "");
+          v.setAttribute("playsinline", "");
+          v.setAttribute("aria-hidden", "true");
+          v.addEventListener("loadeddata", () => {
+            ready[i] = true;
+            if (userReady) prime(v);
+            kick();
+          });
+          // Hide the poster only once the video has painted a real frame — on
+          // iOS a muted, never-played video can be ready and still blank.
+          v.addEventListener("seeked", () => layers[i]!.setAttribute("data-ready", "true"), {
+            once: true,
+          });
+          v.addEventListener("seeked", kick);
+          v.src = url;
+          layers[i]!.appendChild(v);
+          videos[i] = v;
+        })
+        // A clip that will not load leaves its poster up; the film still
+        // plays through on the neighbours.
+        .catch(() => {});
+    };
+
+    const syncWindow = (h: number) => {
+      if (!armed) return;
+      const k = Math.min(FILM_LEGS - 1, Math.floor(h));
+      // Nearest first, so the leg under the playhead wins the connection.
+      for (const d of [0, 1, -1, 2, -2]) {
+        if (d > AHEAD || -d > BEHIND) continue;
+        load(k + d);
       }
     };
 
-    /** Pull in what the window wants, nearest first, and drop what it doesn't. */
-    const syncWindow = () => {
-      if (disposed) return;
-      const centre = targetRef.current;
-
-      for (const [i, frame] of cache) {
-        if (Math.abs(i - centre) > KEEP) {
-          cache.delete(i);
-          release(frame);
-        }
-      }
-      for (const [i, ac] of inflight) {
-        if (Math.abs(i - centre) > KEEP) {
-          ac.abort();
-          inflight.delete(i);
-        }
-      }
-
-      // Nearest-first so a fast scrub gets the frame under the playhead before
-      // it gets the edges of the window.
-      const wanted: number[] = [];
-      for (let d = 0; d <= FETCH; d += 1) {
-        for (const i of d === 0 ? [centre] : [centre - d, centre + d]) {
-          if (
-            i >= 0 &&
-            i < CRAFT_FRAME_COUNT &&
-            !cache.has(i) &&
-            !inflight.has(i) &&
-            !failed.has(i)
-          ) {
-            wanted.push(i);
-          }
-        }
-      }
-      // Cap concurrency; the rest arrive on the next scroll tick.
-      for (const i of wanted.slice(0, Math.max(0, 6 - inflight.size))) void fetchFrame(i);
+    /** Seek leg i to a share of its length. Returns true once it is there. */
+    const seek = (i: number, share: number) => {
+      const v = videos[i];
+      if (!v || !ready[i] || !v.duration) return true;
+      // Stop a hair short of the end: seeking to duration exactly can show a
+      // black frame in some decoders.
+      const time = Math.min(v.duration - 0.04, Math.max(0, share * v.duration));
+      if (Math.abs(v.currentTime - time) <= SEEK_EPS) return true;
+      // Never queue a seek on top of one in flight — that is what freezes a
+      // fast flick. The loop comes back and takes the latest target instead.
+      if (v.seeking) return false;
+      v.currentTime = time;
+      return false;
     };
 
+    let target = 0;
+    let head = 0;
+    let lastPainted = -1;
+
+    /** Lay out the legs for a playhead. Returns true when nothing is pending. */
+    const paint = (h: number) => {
+      const k = Math.min(FILM_LEGS - 1, Math.floor(h));
+      const local = h - k;
+      const inSeam = k > 0 && local < SEAM;
+      let settled = true;
+      for (let i = 0; i < FILM_LEGS; i += 1) {
+        let op = 0;
+        if (i === k) op = inSeam ? smoothstep(local / SEAM) : 1;
+        // The outgoing leg holds its last frame underneath while the incoming
+        // one dissolves in over it.
+        else if (i === k - 1 && inSeam) op = 1;
+        const layer = layers[i]!;
+        if (h !== lastPainted) {
+          layer.style.opacity = op ? String(op) : "0";
+          layer.style.visibility = op ? "visible" : "hidden";
+        }
+        if (op) settled = seek(i, i === k ? local : 1) && settled;
+      }
+      lastPainted = h;
+      return settled;
+    };
+
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      raf = 0;
+      const dt = Math.min(64, now - last || 16);
+      last = now;
+      const gap = target - head;
+      head = Math.abs(gap) < 1e-4 ? target : head + gap * (1 - Math.exp(-dt / TAU_MS));
+      const settled = paint(head);
+      if (head !== target || !settled) raf = requestAnimationFrame(tick);
+    };
+    function kick() {
+      if (raf || disposed) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+
+    // Start fetching a viewport ahead, so the first leg is decoded before the
+    // film reaches the top of the screen rather than after.
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          syncWindow();
+          armed = true;
+          syncWindow(target);
           io.disconnect();
         }
       },
-      // Was 120%, which started the whole sequence more than a viewport early
-      // and put it in contention with the hero's own assets. The window only
-      // needs a little runway now.
-      { rootMargin: "25% 0px" },
+      { rootMargin: "100% 0px" },
     );
     io.observe(outer);
 
-    // Split read from write and hand both to the shared scroll scheduler, so
-    // this and the process section's progress produce one layout per frame
-    // between them instead of each forcing its own.
     let fadeTop = 0;
     let fadeBottom = 0;
     let p = 0;
@@ -256,24 +305,25 @@ export function ScrollCraft() {
         if (scrubbable) p = Math.min(1, Math.max(0, -rect.top / scrollable));
       },
       mutate: () => {
-        // Feather whichever edge of the film is currently mid-viewport, so it
-        // dissolves out of the paper on the way in and back into it on the way
-        // out rather than meeting it at a hard line. Both collapse to 0 once
-        // the edge is off screen — the pinned film is untouched.
-        const stage = stageRef.current;
-        if (stage) {
-          stage.style.setProperty("--film-fade-top", `${(fadeTop * 50).toFixed(2)}vh`);
-          stage.style.setProperty("--film-fade-bottom", `${(fadeBottom * 50).toFixed(2)}vh`);
-        }
+        // Feather whichever edge of the film is mid-viewport, so it dissolves
+        // out of the paper on the way in and back into it on the way out.
+        stage.style.setProperty("--film-fade-top", `${(fadeTop * 50).toFixed(2)}vh`);
+        stage.style.setProperty("--film-fade-bottom", `${(fadeBottom * 50).toFixed(2)}vh`);
         if (!scrubbable) return;
 
-        const frame = Math.round(p * (CRAFT_FRAME_COUNT - 1));
-        const moved = frame !== targetRef.current;
-        targetRef.current = frame;
-        draw(frame);
-        if (moved) syncWindow();
-        // -1 = no caption yet (first clip runs clean); otherwise the last
-        // caption whose start threshold we've passed.
+        const next = playheadAt(p);
+        if (next !== target) {
+          if (Math.abs(next - head) > SNAP_LEGS) head = next;
+          target = next;
+          syncWindow(target);
+          kick();
+        }
+        // The logo lands over the blank screen in the first half of the hold.
+        stage.style.setProperty(
+          "--film-end",
+          smoothstep((p - (1 - END_HOLD)) / (END_HOLD * 0.5)).toFixed(3),
+        );
+
         let ci = -1;
         for (let i = 0; i < CAPTION_STARTS.length; i += 1) {
           if (p >= CAPTION_STARTS[i]) ci = i;
@@ -283,7 +333,7 @@ export function ScrollCraft() {
           captionIdxRef.current = ci;
           setCaption(ci);
         }
-        const faded = p > 0.955;
+        const faded = p > FINALE_OUT;
         if (faded !== finaleFadeRef.current) {
           finaleFadeRef.current = faded;
           setFinaleFaded(faded);
@@ -295,10 +345,17 @@ export function ScrollCraft() {
       disposed = true;
       unsubscribe();
       io.disconnect();
-      for (const ac of inflight.values()) ac.abort();
-      inflight.clear();
-      for (const frame of cache.values()) release(frame);
-      cache.clear();
+      if (raf) cancelAnimationFrame(raf);
+      if (mobile) window.removeEventListener("touchstart", onFirstGesture);
+      for (const ac of controllers) ac.abort();
+      for (const v of videos) {
+        if (!v) continue;
+        v.removeAttribute("src");
+        v.load();
+        v.remove();
+      }
+      for (const url of urls) URL.revokeObjectURL(url);
+      for (const layer of layers) layer?.removeAttribute("data-ready");
     };
   }, []);
 
@@ -320,29 +377,58 @@ export function ScrollCraft() {
         </div>
       ) : (
         // Height lives in CSS, not an inline style, so a phone can be given a
-        // shorter scrub — six screens of scrolling is a long way to drag a
-        // thumb. See .film-scroll.
+        // shorter scrub. See .film-scroll.
         <section ref={outerRef} className="film-scroll relative">
           <div className="sticky top-0 h-screen w-full overflow-hidden">
             {/* The mask lives on this inner layer, not on the sticky element —
                 same box, so caption offsets are unchanged, but nothing is
                 stacked onto the thing doing the pinning. */}
             <div ref={stageRef} className="film-stage absolute inset-0">
-              {/* object-fit is set in CSS so the portrait case can override it:
-                  cropping a 16:9 frame to a phone's shape hid 75% of it. */}
-              <canvas
-                ref={canvasRef}
-                width={CRAFT_FRAME_W}
-                height={CRAFT_FRAME_H}
-                className="film-frame h-full w-full"
-                aria-hidden="true"
-              />
+              {Array.from({ length: FILM_LEGS }, (_, i) => (
+                <div
+                  key={i}
+                  ref={(el) => {
+                    legRefs.current[i] = el;
+                  }}
+                  className="film-leg"
+                  // Leg 0 is visible from the first paint, before any script,
+                  // so the film never arrives as an empty box.
+                  style={{
+                    zIndex: i + 1,
+                    opacity: i === 0 ? 1 : 0,
+                    visibility: i === 0 ? "visible" : "hidden",
+                  }}
+                  aria-hidden="true"
+                >
+                  {/* Each leg's first frame, as its poster. <picture> picks the
+                      portrait one by media query, so server and client agree.
+                      Lazy, so the homepage does not pay for seven full-screen
+                      stills before anyone has scrolled near the film. */}
+                  <picture>
+                    {PHONE_CHAIN && <source media={MOBILE_MQ} srcSet={posterSrc(i, true)} />}
+                    <img
+                      src={posterSrc(i, false)}
+                      alt=""
+                      className="film-media"
+                      decoding="async"
+                      loading="lazy"
+                    />
+                  </picture>
+                </div>
+              ))}
+              <div className="film-end" aria-hidden="true">
+                <img src="/brand/polaris-horizontal-navy.svg" alt="" decoding="async" />
+              </div>
               <div aria-live="polite">
                 {t.craft.captions.map((c, i) => (
                   <p
                     key={i}
                     className="film-caption"
-                    data-on={caption === i && !(i === t.craft.captions.length - 1 && finaleFaded) ? "true" : "false"}
+                    data-on={
+                      caption === i && !(i === t.craft.captions.length - 1 && finaleFaded)
+                        ? "true"
+                        : "false"
+                    }
                     style={CAPTION_POS[i]}
                   >
                     {c}
