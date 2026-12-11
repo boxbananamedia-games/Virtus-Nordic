@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { bindings } from "../../lib/bindings.server";
+import { db as getDb } from "../../lib/db.server";
 
 /**
  * POST /api/hit — one page view.
  *
  * Self-hosted so no third party sees the site's visitors, and privacy-first so
  * it needs no consent banner: nothing stored identifies a person. No IP, no
- * user agent, no cookie, no visitor id. See migrations/0003_pageviews.sql.
+ * user agent, no cookie, no visitor id. See supabase/migrations/.
  *
  * Always answers 204, even when it stores nothing. This is a beacon on a
  * marketing page — a failure here must never surface to a visitor or retry, and
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/hit")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const db = bindings().DB;
+        const db = getDb();
         if (!db) return ok();
 
         let raw: HitInput;
@@ -60,12 +60,12 @@ export const Route = createFileRoute("/api/hit")({
         }
 
         try {
-          await db
-            .prepare(
-              "INSERT INTO pageviews (path, lang, device, referrer_host) VALUES (?, ?, ?, ?)",
-            )
-            .bind(path, lang, device, referrerHost)
-            .run();
+          await db.insert("pageviews", {
+            path,
+            lang,
+            device,
+            referrer_host: referrerHost,
+          });
         } catch {
           /* never let analytics break a page view */
         }

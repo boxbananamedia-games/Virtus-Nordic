@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { findApplication } from "../../lib/applications";
 import { OrbitCss, type OrbitKnobs } from "../../components/vn/apps/lab/OrbitCss";
@@ -61,6 +61,10 @@ type Search = {
 const num = (v: unknown) => (v === undefined || v === "" ? undefined : Number(v));
 
 export const Route = createFileRoute("/lab/orbit")({
+  // Internal test bench: available in `vite dev` only, a 404 on the live site.
+  beforeLoad: () => {
+    if (import.meta.env.PROD) throw notFound();
+  },
   head: () => ({ meta: [{ title: "Orbit bake-off" }, { name: "robots", content: "noindex" }] }),
   validateSearch: (raw: Record<string, unknown>): Search => ({
     freeze: num(raw.freeze),
