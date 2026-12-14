@@ -1,5 +1,9 @@
 import type { CSSProperties } from "react";
-import { HomeBar, StatusBar, TabBar } from "./parts";
+import Assignment from "@material-symbols/svg-400/outlined/assignment.svg?react";
+import Report from "@material-symbols/svg-400/outlined/report.svg?react";
+import Apartment from "@material-symbols/svg-400/outlined/apartment.svg?react";
+import Person from "@material-symbols/svg-400/outlined/person.svg?react";
+import { HomeIndicator, StatusBar, TabBar } from "../ios";
 
 /**
  * Aalborg El-service — Field service operations.
@@ -140,8 +144,19 @@ export function ElServiceScreen() {
         </section>
       </div>
 
-      <TabBar items={["Sager", "Meld fejl", "Ejendom", "Konto"]} active={0} />
-      <HomeBar />
+      {/* Status bar, tab bar and home indicator come from the iOS kit, with real
+          glyphs, so the chrome matches a shipped app. The body is this
+          screen's own. */}
+      <TabBar
+        items={[
+          { label: "Sager", icon: Assignment },
+          { label: "Meld fejl", icon: Report },
+          { label: "Ejendom", icon: Apartment },
+          { label: "Konto", icon: Person },
+        ]}
+        active={0}
+      />
+      <HomeIndicator />
     </div>
   );
 }

@@ -1,5 +1,9 @@
 import type { CSSProperties } from "react";
-import { HomeBar, StatusBar, TabBar } from "./parts";
+import Search from "@material-symbols/svg-400/outlined/search.svg?react";
+import MapIcon from "@material-symbols/svg-400/outlined/map.svg?react";
+import Key from "@material-symbols/svg-400/outlined/key.svg?react";
+import Person from "@material-symbols/svg-400/outlined/person.svg?react";
+import { HomeIndicator, StatusBar, TabBar } from "../ios";
 
 /**
  * AalborgBox — Bookable capacity and logistics.
@@ -152,8 +156,19 @@ export function AalborgBoxScreen() {
         </section>
       </div>
 
-      <TabBar items={["Søg", "Plan", "Adgang", "Konto"]} active={2} />
-      <HomeBar />
+      {/* Status bar, tab bar and home indicator come from the iOS kit, with real
+          glyphs, so the chrome matches a shipped app. The body is this
+          screen's own. */}
+      <TabBar
+        items={[
+          { label: "Søg", icon: Search },
+          { label: "Plan", icon: MapIcon },
+          { label: "Adgang", icon: Key },
+          { label: "Konto", icon: Person },
+        ]}
+        active={2}
+      />
+      <HomeIndicator />
     </div>
   );
 }

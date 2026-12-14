@@ -1,5 +1,9 @@
 import type { CSSProperties } from "react";
-import { HomeBar, StatusBar, TabBar } from "./parts";
+import FitnessCenter from "@material-symbols/svg-400/outlined/fitness_center.svg?react";
+import TrendingUp from "@material-symbols/svg-400/outlined/trending_up.svg?react";
+import EventIcon from "@material-symbols/svg-400/outlined/event.svg?react";
+import Chat from "@material-symbols/svg-400/outlined/chat.svg?react";
+import { HomeIndicator, StatusBar, TabBar } from "../ios";
 
 /**
  * Aalborg Fysioterapi — Treatment and client progress.
@@ -112,8 +116,19 @@ export function FysioterapiScreen() {
         </section>
       </div>
 
-      <TabBar items={["Program", "Fremgang", "Tider", "Beskeder"]} active={0} />
-      <HomeBar />
+      {/* Status bar, tab bar and home indicator come from the iOS kit, with real
+          glyphs, so the chrome matches a shipped app. The body is this
+          screen's own. */}
+      <TabBar
+        items={[
+          { label: "Program", icon: FitnessCenter },
+          { label: "Fremgang", icon: TrendingUp },
+          { label: "Tider", icon: EventIcon },
+          { label: "Beskeder", icon: Chat },
+        ]}
+        active={0}
+      />
+      <HomeIndicator />
     </div>
   );
 }

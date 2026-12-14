@@ -1,5 +1,9 @@
 import type { CSSProperties } from "react";
-import { HomeBar, StatusBar, TabBar } from "./parts";
+import CalendarMonth from "@material-symbols/svg-400/outlined/calendar_month.svg?react";
+import WorkspacePremium from "@material-symbols/svg-400/outlined/workspace_premium.svg?react";
+import ContentCut from "@material-symbols/svg-400/outlined/content_cut.svg?react";
+import Person from "@material-symbols/svg-400/outlined/person.svg?react";
+import { HomeIndicator, StatusBar, TabBar } from "../ios";
 
 /**
  * Barber Club — Appointments and memberships.
@@ -71,8 +75,19 @@ export function BarberClubScreen() {
 
       <div className="bc-cta">Book hos Mikkel</div>
 
-      <TabBar items={["Book", "Klubben", "Barbere", "Konto"]} active={1} />
-      <HomeBar />
+      {/* Status bar, tab bar and home indicator come from the iOS kit, with real
+          glyphs, so the chrome matches a shipped app. The body is this
+          screen's own. */}
+      <TabBar
+        items={[
+          { label: "Book", icon: CalendarMonth },
+          { label: "Klubben", icon: WorkspacePremium },
+          { label: "Barbere", icon: ContentCut },
+          { label: "Konto", icon: Person },
+        ]}
+        active={1}
+      />
+      <HomeIndicator />
     </div>
   );
 }
