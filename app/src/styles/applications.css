@@ -112,137 +112,15 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* ───────────────────── in-screen furniture (status bar) ─────────────────── */
-
-.vn-sb {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 54px;
-  padding: 16px 30px 0;
-  font-family: "Jost", sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.vn-sb__right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.vn-sb__signal {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-}
-.vn-sb__signal i {
-  display: block;
-  width: 3px;
-  border-radius: 1px;
-  background: currentColor;
-}
-.vn-sb__signal i:nth-child(1) {
-  height: 4px;
-}
-.vn-sb__signal i:nth-child(2) {
-  height: 6px;
-}
-.vn-sb__signal i:nth-child(3) {
-  height: 8px;
-}
-.vn-sb__signal i:nth-child(4) {
-  height: 10px;
-}
-.vn-sb__wifi {
-  width: 14px;
-  height: 10px;
-  background: currentColor;
-  clip-path: polygon(50% 100%, 0 26%, 16% 12%, 50% 44%, 84% 12%, 100% 26%);
-}
-.vn-sb__batt {
-  position: relative;
-  width: 23px;
-  height: 11.5px;
-  border: 1.4px solid currentColor;
-  border-radius: 3.5px;
-  opacity: 0.85;
-}
-.vn-sb__batt::after {
-  content: "";
-  position: absolute;
-  inset: 1.6px;
-  right: 6px;
-  border-radius: 1.5px;
-  background: currentColor;
-}
-.vn-sb__batt::before {
-  content: "";
-  position: absolute;
-  right: -3.4px;
-  top: 3.2px;
-  width: 2px;
-  height: 4.5px;
-  border-radius: 0 2px 2px 0;
-  background: currentColor;
-  opacity: 0.6;
-}
-
-/* The app's own bottom navigation. Drawn shapes, varied per slot, so the row
-   reads as icons at device scale without imitating anyone's icon set. */
-.vn-tabs {
-  flex: none;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  gap: 4px;
-  margin-top: auto;
-  padding: 13px 14px 2px;
-  border-top: 1px solid var(--app-line);
-}
-.vn-tab {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  letter-spacing: 0.03em;
-  color: var(--app-ink-soft);
-}
-.vn-tab-glyph {
-  width: 19px;
-  height: 19px;
-  border: 1.7px solid currentColor;
-  border-radius: 5px;
-  opacity: 0.6;
-}
-.vn-tab:nth-child(1) .vn-tab-glyph {
-  border-radius: 999px;
-}
-.vn-tab:nth-child(3) .vn-tab-glyph {
-  border-radius: 3px;
-  rotate: 45deg;
-}
-.vn-tab:nth-child(4) .vn-tab-glyph {
-  border-radius: 999px 999px 4px 4px;
-}
-.vn-tab[data-on="true"] {
-  color: var(--app-accent);
-}
-.vn-tab[data-on="true"] .vn-tab-glyph {
-  background: currentColor;
-  border-color: currentColor;
-  opacity: 1;
-}
-
-.vn-hb {
-  flex: none;
-  width: 134px;
-  height: 5px;
-  margin: 8px auto 9px;
-  border-radius: 999px;
-  background: var(--app-ink);
-  opacity: 0.26;
+/* The in-screen furniture (status bar, tab bar, home indicator) used to be
+   drawn here, with outlined shapes standing in for tab icons. All five screens
+   now take it from the iOS kit in src/styles/ios-kit.css instead. The kit's
+   greys are light-mode values, so a dark screen restates them against its own
+   ink (see .bc below). */
+.vn-scr.bc {
+  --ios-label-2: color-mix(in srgb, var(--app-ink) 58%, transparent);
+  --ios-label-3: color-mix(in srgb, var(--app-ink) 32%, transparent);
+  --ios-sep: var(--app-line);
 }
 
 /* ══════════════════════════ 1 · GUF & KUGLER ════════════════════════════ */

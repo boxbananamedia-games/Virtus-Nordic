@@ -296,7 +296,9 @@ function RootComponent() {
   const accent = useAccent();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const lang = langFromPath(pathname);
-  const isDemo = pathname.startsWith("/demo");
+  // /plate is a tooling route that is screenshotted into textures, so it gets
+  // no site chrome either.
+  const isDemo = pathname.startsWith("/demo") || pathname === "/plate";
 
   // One row per page view, to the site's own endpoint. Keyed on pathname so
   // client-side navigations count too, not just cold loads.
