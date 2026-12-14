@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as YdelserRouteImport } from './routes/ydelser'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as PlateRouteImport } from './routes/plate'
 import { Route as OmRouteImport } from './routes/om'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as ApplikationerRouteImport } from './routes/applikationer'
@@ -43,6 +44,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlateRoute = PlateRouteImport.update({
+  id: '/plate',
+  path: '/plate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OmRoute = OmRouteImport.update({
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/applikationer': typeof ApplikationerRoute
   '/kontakt': typeof KontaktRoute
   '/om': typeof OmRoute
+  '/plate': typeof PlateRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/applikationer': typeof ApplikationerRoute
   '/kontakt': typeof KontaktRoute
   '/om': typeof OmRoute
+  '/plate': typeof PlateRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/applikationer': typeof ApplikationerRoute
   '/kontakt': typeof KontaktRoute
   '/om': typeof OmRoute
+  '/plate': typeof PlateRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/applikationer'
     | '/kontakt'
     | '/om'
+    | '/plate'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/applikationer'
     | '/kontakt'
     | '/om'
+    | '/plate'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/applikationer'
     | '/kontakt'
     | '/om'
+    | '/plate'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
@@ -272,6 +284,7 @@ export interface RootRouteChildren {
   ApplikationerRoute: typeof ApplikationerRoute
   KontaktRoute: typeof KontaktRoute
   OmRoute: typeof OmRoute
+  PlateRoute: typeof PlateRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   YdelserRoute: typeof YdelserRoute
@@ -311,6 +324,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plate': {
+      id: '/plate'
+      path: '/plate'
+      fullPath: '/plate'
+      preLoaderRoute: typeof PlateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/om': {
@@ -440,6 +460,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApplikationerRoute: ApplikationerRoute,
   KontaktRoute: KontaktRoute,
   OmRoute: OmRoute,
+  PlateRoute: PlateRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   YdelserRoute: YdelserRoute,

@@ -239,6 +239,8 @@ route to a four-stop pigment ramp. It feeds both the SVG filters and the
 The `/lab/orbit` prototype bench, its components, `styles/orbit-lab.css` and
 the HDRIs were removed in December 2026. They are in git history if a material
 question ever needs them again.
+The one part still needed, the single-screen view that `bake.mjs` captures,
+lives on as `/plate?screen=<id>`.
 
 ## Reversibility
 

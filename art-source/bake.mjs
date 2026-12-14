@@ -40,7 +40,7 @@ try {
 
   let total = 0;
   for (const id of IDS) {
-    await page.goto(`http://localhost:5173/lab/orbit?screen=${id}`, {
+    await page.goto(`http://localhost:5173/plate?screen=${id}`, {
       waitUntil: "networkidle0",
     });
     await page.evaluate(() => document.fonts.ready);
