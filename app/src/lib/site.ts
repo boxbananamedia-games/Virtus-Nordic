@@ -33,6 +33,7 @@ export const PAGES = [
   { key: "services", da: "/ydelser", en: "/en/services" },
   { key: "apps", da: "/applikationer", en: "/en/applications" },
   { key: "contact", da: "/kontakt", en: "/en/contact" },
+  { key: "privacy", da: "/privatliv", en: "/en/privacy" },
 ] as const;
 
 export type PageKey = (typeof PAGES)[number]["key"];

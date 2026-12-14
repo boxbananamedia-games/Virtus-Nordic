@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { content } from "../lib/content";
 import { APPLICATIONS } from "../lib/applications";
+import { UnruledCase } from "../components/vn/UnruledCase";
 import { ApplicationsSection } from "../components/vn/apps/ApplicationsSection";
 
 /**
@@ -42,12 +43,29 @@ export function Applications() {
     if (app) setSelectedId(app);
   }, [app]);
 
-  return (
+  // Decided once, from the URL the visitor arrived on: picking another
+  // concept later must not reshuffle the page under them.
+  const [cameForConcept] = useState(() => Boolean(app));
+  const concepts = (
     <ApplicationsSection
       selectedId={selectedId}
       onSelect={setSelectedId}
       detailsOpen={detailsOpen}
       onDetailsToggle={() => setDetailsOpen((v) => !v)}
     />
+  );
+  // Unruled, the real product, leads the page. The exception is a visitor who
+  // arrived by picking a device in the hero (?app=<id>): they asked for a
+  // concept, so the concept stays at the top and Unruled follows it.
+  return cameForConcept ? (
+    <>
+      {concepts}
+      <UnruledCase />
+    </>
+  ) : (
+    <>
+      <UnruledCase first />
+      <div className="apps-after-case">{concepts}</div>
+    </>
   );
 }

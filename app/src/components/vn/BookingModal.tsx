@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import { useLang } from "../../lib/language";
+import { extra } from "../../lib/extra-content";
+import { pathFor } from "../../lib/site";
 
 /**
  * Booking flow. `useBooking().open()` from any CTA; the modal posts to
@@ -108,7 +110,16 @@ function BookingModal({ onClose }: { onClose: () => void }) {
         ) : (
           <>
             <h3 className="font-display text-3xl font-semibold text-navy">{b.title}</h3>
-            <p className="mt-2 text-sm text-navy/70">{b.intro}</p>
+            <p className="mt-2 text-sm text-navy/70">
+              {b.intro} {extra[lang].contactForm.privacy}{" "}
+              <a
+                href={pathFor("privacy", lang)}
+                className="underline decoration-navy/25 underline-offset-4"
+              >
+                {extra[lang].contactForm.privacyLink}
+              </a>
+              .
+            </p>
 
             <form onSubmit={onSubmit} className="mt-6 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">

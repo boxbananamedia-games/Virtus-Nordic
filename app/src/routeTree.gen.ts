@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as YdelserRouteImport } from './routes/ydelser'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as PrivatlivRouteImport } from './routes/privatliv'
 import { Route as OmRouteImport } from './routes/om'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as ApplikationerRouteImport } from './routes/applikationer'
@@ -22,6 +23,7 @@ import { Route as UnruledTermsRouteImport } from './routes/unruled/terms'
 import { Route as UnruledPrivacyRouteImport } from './routes/unruled/privacy'
 import { Route as LabOrbitRouteImport } from './routes/lab/orbit'
 import { Route as EnServicesRouteImport } from './routes/en/services'
+import { Route as EnPrivacyRouteImport } from './routes/en/privacy'
 import { Route as EnContactRouteImport } from './routes/en/contact'
 import { Route as EnApplicationsRouteImport } from './routes/en/applications'
 import { Route as EnAboutRouteImport } from './routes/en/about'
@@ -29,6 +31,7 @@ import { Route as DemoVaekstRouteImport } from './routes/demo/vaekst'
 import { Route as DemoFlowRouteImport } from './routes/demo/flow'
 import { Route as DemoAgentRouteImport } from './routes/demo/agent'
 import { Route as ApiHitRouteImport } from './routes/api/hit'
+import { Route as ApiContactRouteImport } from './routes/api/contact'
 import { Route as ApiBookRouteImport } from './routes/api/book'
 import { Route as ApiAgentRouteImport } from './routes/api/agent'
 
@@ -45,6 +48,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivatlivRoute = PrivatlivRouteImport.update({
+  id: '/privatliv',
+  path: '/privatliv',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OmRoute = OmRouteImport.update({
@@ -97,6 +105,11 @@ const EnServicesRoute = EnServicesRouteImport.update({
   path: '/en/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnPrivacyRoute = EnPrivacyRouteImport.update({
+  id: '/en/privacy',
+  path: '/en/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnContactRoute = EnContactRouteImport.update({
   id: '/en/contact',
   path: '/en/contact',
@@ -132,6 +145,11 @@ const ApiHitRoute = ApiHitRouteImport.update({
   path: '/api/hit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiContactRoute = ApiContactRouteImport.update({
+  id: '/api/contact',
+  path: '/api/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBookRoute = ApiBookRouteImport.update({
   id: '/api/book',
   path: '/api/book',
@@ -148,11 +166,13 @@ export interface FileRoutesByFullPath {
   '/applikationer': typeof ApplikationerRoute
   '/kontakt': typeof KontaktRoute
   '/om': typeof OmRoute
+  '/privatliv': typeof PrivatlivRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/book': typeof ApiBookRoute
+  '/api/contact': typeof ApiContactRoute
   '/api/hit': typeof ApiHitRoute
   '/demo/agent': typeof DemoAgentRoute
   '/demo/flow': typeof DemoFlowRoute
@@ -160,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/en/about': typeof EnAboutRoute
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
+  '/en/privacy': typeof EnPrivacyRoute
   '/en/services': typeof EnServicesRoute
   '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
@@ -172,11 +193,13 @@ export interface FileRoutesByTo {
   '/applikationer': typeof ApplikationerRoute
   '/kontakt': typeof KontaktRoute
   '/om': typeof OmRoute
+  '/privatliv': typeof PrivatlivRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/book': typeof ApiBookRoute
+  '/api/contact': typeof ApiContactRoute
   '/api/hit': typeof ApiHitRoute
   '/demo/agent': typeof DemoAgentRoute
   '/demo/flow': typeof DemoFlowRoute
@@ -184,6 +207,7 @@ export interface FileRoutesByTo {
   '/en/about': typeof EnAboutRoute
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
+  '/en/privacy': typeof EnPrivacyRoute
   '/en/services': typeof EnServicesRoute
   '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
@@ -197,11 +221,13 @@ export interface FileRoutesById {
   '/applikationer': typeof ApplikationerRoute
   '/kontakt': typeof KontaktRoute
   '/om': typeof OmRoute
+  '/privatliv': typeof PrivatlivRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/book': typeof ApiBookRoute
+  '/api/contact': typeof ApiContactRoute
   '/api/hit': typeof ApiHitRoute
   '/demo/agent': typeof DemoAgentRoute
   '/demo/flow': typeof DemoFlowRoute
@@ -209,6 +235,7 @@ export interface FileRoutesById {
   '/en/about': typeof EnAboutRoute
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
+  '/en/privacy': typeof EnPrivacyRoute
   '/en/services': typeof EnServicesRoute
   '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
@@ -223,11 +250,13 @@ export interface FileRouteTypes {
     | '/applikationer'
     | '/kontakt'
     | '/om'
+    | '/privatliv'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
     | '/api/agent'
     | '/api/book'
+    | '/api/contact'
     | '/api/hit'
     | '/demo/agent'
     | '/demo/flow'
@@ -235,6 +264,7 @@ export interface FileRouteTypes {
     | '/en/about'
     | '/en/applications'
     | '/en/contact'
+    | '/en/privacy'
     | '/en/services'
     | '/lab/orbit'
     | '/unruled/privacy'
@@ -247,11 +277,13 @@ export interface FileRouteTypes {
     | '/applikationer'
     | '/kontakt'
     | '/om'
+    | '/privatliv'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
     | '/api/agent'
     | '/api/book'
+    | '/api/contact'
     | '/api/hit'
     | '/demo/agent'
     | '/demo/flow'
@@ -259,6 +291,7 @@ export interface FileRouteTypes {
     | '/en/about'
     | '/en/applications'
     | '/en/contact'
+    | '/en/privacy'
     | '/en/services'
     | '/lab/orbit'
     | '/unruled/privacy'
@@ -271,11 +304,13 @@ export interface FileRouteTypes {
     | '/applikationer'
     | '/kontakt'
     | '/om'
+    | '/privatliv'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
     | '/api/agent'
     | '/api/book'
+    | '/api/contact'
     | '/api/hit'
     | '/demo/agent'
     | '/demo/flow'
@@ -283,6 +318,7 @@ export interface FileRouteTypes {
     | '/en/about'
     | '/en/applications'
     | '/en/contact'
+    | '/en/privacy'
     | '/en/services'
     | '/lab/orbit'
     | '/unruled/privacy'
@@ -296,11 +332,13 @@ export interface RootRouteChildren {
   ApplikationerRoute: typeof ApplikationerRoute
   KontaktRoute: typeof KontaktRoute
   OmRoute: typeof OmRoute
+  PrivatlivRoute: typeof PrivatlivRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   YdelserRoute: typeof YdelserRoute
   ApiAgentRoute: typeof ApiAgentRoute
   ApiBookRoute: typeof ApiBookRoute
+  ApiContactRoute: typeof ApiContactRoute
   ApiHitRoute: typeof ApiHitRoute
   DemoAgentRoute: typeof DemoAgentRoute
   DemoFlowRoute: typeof DemoFlowRoute
@@ -308,6 +346,7 @@ export interface RootRouteChildren {
   EnAboutRoute: typeof EnAboutRoute
   EnApplicationsRoute: typeof EnApplicationsRoute
   EnContactRoute: typeof EnContactRoute
+  EnPrivacyRoute: typeof EnPrivacyRoute
   EnServicesRoute: typeof EnServicesRoute
   LabOrbitRoute: typeof LabOrbitRoute
   UnruledPrivacyRoute: typeof UnruledPrivacyRoute
@@ -337,6 +376,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privatliv': {
+      id: '/privatliv'
+      path: '/privatliv'
+      fullPath: '/privatliv'
+      preLoaderRoute: typeof PrivatlivRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/om': {
@@ -409,6 +455,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/privacy': {
+      id: '/en/privacy'
+      path: '/en/privacy'
+      fullPath: '/en/privacy'
+      preLoaderRoute: typeof EnPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/contact': {
       id: '/en/contact'
       path: '/en/contact'
@@ -458,6 +511,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/contact': {
+      id: '/api/contact'
+      path: '/api/contact'
+      fullPath: '/api/contact'
+      preLoaderRoute: typeof ApiContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/book': {
       id: '/api/book'
       path: '/api/book'
@@ -480,11 +540,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApplikationerRoute: ApplikationerRoute,
   KontaktRoute: KontaktRoute,
   OmRoute: OmRoute,
+  PrivatlivRoute: PrivatlivRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   YdelserRoute: YdelserRoute,
   ApiAgentRoute: ApiAgentRoute,
   ApiBookRoute: ApiBookRoute,
+  ApiContactRoute: ApiContactRoute,
   ApiHitRoute: ApiHitRoute,
   DemoAgentRoute: DemoAgentRoute,
   DemoFlowRoute: DemoFlowRoute,
@@ -492,6 +554,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnAboutRoute: EnAboutRoute,
   EnApplicationsRoute: EnApplicationsRoute,
   EnContactRoute: EnContactRoute,
+  EnPrivacyRoute: EnPrivacyRoute,
   EnServicesRoute: EnServicesRoute,
   LabOrbitRoute: LabOrbitRoute,
   UnruledPrivacyRoute: UnruledPrivacyRoute,

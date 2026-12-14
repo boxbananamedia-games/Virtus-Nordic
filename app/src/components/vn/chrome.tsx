@@ -3,6 +3,8 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { useLang } from "../../lib/language";
 import { CONTACT } from "../../lib/content";
 import { counterpartPath, pathFor, type SitePath } from "../../lib/site";
+import { extra } from "../../lib/extra-content";
+import { COMPANY } from "../../lib/company";
 import { accentProps, useAccent } from "../../lib/accent";
 import { InkDivider } from "./visuals";
 import { useBooking } from "./BookingModal";
@@ -202,7 +204,7 @@ export function Nav() {
 }
 
 export function Footer() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   // The footer closes the page it belongs to, so it takes that page's pigment
   // rather than a house colour of its own.
   const accent = useAccent();
@@ -237,11 +239,23 @@ export function Footer() {
               </a>
             </p>
             <p className="mt-1">Aalborg, Danmark</p>
+            {COMPANY.CVR && (
+              <p className="mt-1">
+                {extra[lang].footer.cvr} {COMPANY.CVR}
+              </p>
+            )}
           </div>
         </div>
         <hr className="hairline my-7" />
         <p className="text-xs tracking-[0.14em] text-navy/50">
           © {new Date().getFullYear()} Virtus Nordic · {t.footer.rights} ·{" "}
+          <Link
+            to={pathFor("privacy", lang)}
+            className="underline decoration-navy/25 underline-offset-4 hover:text-navy/80"
+          >
+            {extra[lang].footer.privacy}
+          </Link>{" "}
+          ·{" "}
           {/* Licence obligation for the hero's device model — must stay visible.
               rel="noopener" because target="_blank" otherwise hands the opened
               page a reference back to this window. */}

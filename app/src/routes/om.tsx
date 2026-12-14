@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useLang } from "../lib/language";
 import { content } from "../lib/content";
+import { extra } from "../lib/extra-content";
+import { COMPANY } from "../lib/company";
 import { InkDivider, InkFlank, Reveal } from "../components/vn/visuals";
 
 export const Route = createFileRoute("/om")({
@@ -14,7 +16,13 @@ export const Route = createFileRoute("/om")({
 });
 
 export function About() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const x = extra[lang].about;
+  // Profile links appear only once their URLs are filled in (lib/company.ts).
+  const links = [
+    { label: "LinkedIn", href: COMPANY.LINKEDIN },
+    { label: "GitHub", href: COMPANY.GITHUB },
+  ].filter((l) => l.href);
   return (
     <div className="relative overflow-hidden">
       <InkFlank side="right"
@@ -81,10 +89,74 @@ export function About() {
 
       <InkDivider variant={3} />
 
-      <section className="mx-auto max-w-4xl px-5 py-14 pb-24 md:px-8 md:py-20">
+      <section className="mx-auto max-w-4xl px-5 py-14 md:px-8 md:py-20">
         <Reveal>
           <span className="label-eyebrow">{t.about.localLabel}</span>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-navy/80">{t.about.p4}</p>
+        </Reveal>
+      </section>
+
+      <InkDivider variant={1} />
+
+      {/* What the work is made with. Each row points at something a visitor
+          can go and look at, so the list is evidence rather than a logo wall. */}
+      <section className="mx-auto max-w-4xl px-5 py-14 md:px-8 md:py-20">
+        <Reveal>
+          <span className="label-eyebrow">{x.toolsLabel}</span>
+          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-navy md:text-4xl">
+            {x.toolsHeadline}
+          </h2>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <dl className="spec-rows mt-8">
+            {x.tools.map((row) => (
+              <div key={row.k}>
+                <dt>{row.k}</dt>
+                <dd>{row.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+        {links.length > 0 && (
+          <Reveal delay={0.15} className="mt-10">
+            <span className="label-eyebrow">{x.linksLabel}</span>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {links.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline btn-sm"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          </Reveal>
+        )}
+      </section>
+
+      <InkDivider variant={2} />
+
+      {/* The site as a portfolio piece: the engineering a visitor cannot see. */}
+      <section className="mx-auto max-w-4xl px-5 py-14 pb-24 md:px-8 md:py-20">
+        <Reveal>
+          <span className="label-eyebrow">{x.siteLabel}</span>
+          <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-navy md:text-4xl">
+            {x.siteHeadline}
+          </h2>
+          <p className="mt-5 max-w-2xl leading-relaxed text-navy/75">{x.siteIntro}</p>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <dl className="spec-rows mt-8">
+            {x.site.map((row) => (
+              <div key={row.k}>
+                <dt>{row.k}</dt>
+                <dd>{row.v}</dd>
+              </div>
+            ))}
+          </dl>
         </Reveal>
       </section>
     </div>

@@ -206,6 +206,85 @@ footer { position: relative; z-index: 10; }
   .portrait-plate { left: 0; }
 }
 
+/* ---------- case study card (Unruled) ---------- */
+/* Deliberately the one dark block on a cream page: the concepts around it are
+   studies, this is a shipped product, and it should not look like one more of
+   them. */
+.case-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  border-radius: 6px;
+  color: var(--color-cream);
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(27, 107, 107, 0.55), transparent 65%),
+    radial-gradient(60% 80% at 0% 100%, rgba(27, 107, 107, 0.25), transparent 70%),
+    var(--color-navy);
+  box-shadow: 0 40px 70px -40px rgba(28, 40, 53, 0.6);
+}
+.case-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #8fd6c6;
+}
+.case-dim { color: rgba(237, 232, 223, 0.78); }
+.case-faint { color: rgba(237, 232, 223, 0.5); }
+.case-facts > div {
+  padding: 0.95rem 0;
+  border-top: 1px solid rgba(237, 232, 223, 0.16);
+}
+.case-facts > div:last-child { border-bottom: 1px solid rgba(237, 232, 223, 0.16); }
+.case-facts dt {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.case-facts dd {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(237, 232, 223, 0.78);
+}
+.case-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1.4rem;
+  border: 1px solid rgba(237, 232, 223, 0.45);
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-cream);
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+.case-btn:hover,
+.case-btn[data-primary="true"] {
+  background: var(--color-cream);
+  border-color: var(--color-cream);
+  color: var(--color-navy);
+}
+.case-btn:focus-visible { outline: 2px solid #8fd6c6; outline-offset: 3px; }
+.apps-after-case > section { padding-top: 4rem !important; }
+
+/* ---------- about: definition rows (tools, how the site is built) ---------- */
+.spec-rows > div {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding: 1rem 0;
+  border-top: 1px solid rgba(28, 40, 53, 0.14);
+}
+.spec-rows > div:last-child { border-bottom: 1px solid rgba(28, 40, 53, 0.14); }
+@media (min-width: 640px) {
+  .spec-rows > div { grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); }
+}
+.spec-rows dt {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-navy);
+}
+.spec-rows dd { line-height: 1.65; color: rgba(28, 40, 53, 0.75); }
+
 /* ---------- booking modal ---------- */
 .modal-veil {
   position: fixed;
