@@ -168,7 +168,7 @@ function buildHead(meta: AppMeta, origin: string, pathname: string) {
       // hreflang: tell search engines these two URLs are the same page in
       // different languages, so they rank the right one per audience instead
       // of treating them as duplicates competing with each other. Emitted only
-      // where a translation actually exists — /unruled/* and /lab/* are
+      // where a translation actually exists — /unruled/* is
       // Danish-only, and pointing at a URL that 404s is worse than silence.
       // x-default sends anyone we have no language match for to the Danish
       // original, which is the primary edition.

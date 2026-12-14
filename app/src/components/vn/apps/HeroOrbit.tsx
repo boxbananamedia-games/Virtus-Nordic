@@ -51,7 +51,7 @@ const NORMALISE = BODY_W / 0.9518;
 
 const FINISHES: Finish[] = ["graphite", "copper", "silver", "green", "navy"];
 
-/** Tuned in the lab (see /lab/orbit) and frozen here. */
+/** Tuned on a prototype bench (since removed) and frozen here. */
 const ORBIT = {
   /** Scene units from centre. */
   radius: 22.6,

@@ -20,7 +20,6 @@ import { Route as UnruledIndexRouteImport } from './routes/unruled/index'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as UnruledTermsRouteImport } from './routes/unruled/terms'
 import { Route as UnruledPrivacyRouteImport } from './routes/unruled/privacy'
-import { Route as LabOrbitRouteImport } from './routes/lab/orbit'
 import { Route as EnServicesRouteImport } from './routes/en/services'
 import { Route as EnContactRouteImport } from './routes/en/contact'
 import { Route as EnApplicationsRouteImport } from './routes/en/applications'
@@ -86,11 +85,6 @@ const UnruledPrivacyRoute = UnruledPrivacyRouteImport.update({
   path: '/unruled/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LabOrbitRoute = LabOrbitRouteImport.update({
-  id: '/lab/orbit',
-  path: '/lab/orbit',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const EnServicesRoute = EnServicesRouteImport.update({
   id: '/en/services',
   path: '/en/services',
@@ -154,7 +148,6 @@ export interface FileRoutesByFullPath {
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
   '/en/services': typeof EnServicesRoute
-  '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
   '/unruled/terms': typeof UnruledTermsRoute
   '/en/': typeof EnIndexRoute
@@ -177,7 +170,6 @@ export interface FileRoutesByTo {
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
   '/en/services': typeof EnServicesRoute
-  '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
   '/unruled/terms': typeof UnruledTermsRoute
   '/en': typeof EnIndexRoute
@@ -201,7 +193,6 @@ export interface FileRoutesById {
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
   '/en/services': typeof EnServicesRoute
-  '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
   '/unruled/terms': typeof UnruledTermsRoute
   '/en/': typeof EnIndexRoute
@@ -226,7 +217,6 @@ export interface FileRouteTypes {
     | '/en/applications'
     | '/en/contact'
     | '/en/services'
-    | '/lab/orbit'
     | '/unruled/privacy'
     | '/unruled/terms'
     | '/en/'
@@ -249,7 +239,6 @@ export interface FileRouteTypes {
     | '/en/applications'
     | '/en/contact'
     | '/en/services'
-    | '/lab/orbit'
     | '/unruled/privacy'
     | '/unruled/terms'
     | '/en'
@@ -272,7 +261,6 @@ export interface FileRouteTypes {
     | '/en/applications'
     | '/en/contact'
     | '/en/services'
-    | '/lab/orbit'
     | '/unruled/privacy'
     | '/unruled/terms'
     | '/en/'
@@ -296,7 +284,6 @@ export interface RootRouteChildren {
   EnApplicationsRoute: typeof EnApplicationsRoute
   EnContactRoute: typeof EnContactRoute
   EnServicesRoute: typeof EnServicesRoute
-  LabOrbitRoute: typeof LabOrbitRoute
   UnruledPrivacyRoute: typeof UnruledPrivacyRoute
   UnruledTermsRoute: typeof UnruledTermsRoute
   EnIndexRoute: typeof EnIndexRoute
@@ -382,13 +369,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnruledPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lab/orbit': {
-      id: '/lab/orbit'
-      path: '/lab/orbit'
-      fullPath: '/lab/orbit'
-      preLoaderRoute: typeof LabOrbitRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/en/services': {
       id: '/en/services'
       path: '/en/services'
@@ -472,7 +452,6 @@ const rootRouteChildren: RootRouteChildren = {
   EnApplicationsRoute: EnApplicationsRoute,
   EnContactRoute: EnContactRoute,
   EnServicesRoute: EnServicesRoute,
-  LabOrbitRoute: LabOrbitRoute,
   UnruledPrivacyRoute: UnruledPrivacyRoute,
   UnruledTermsRoute: UnruledTermsRoute,
   EnIndexRoute: EnIndexRoute,

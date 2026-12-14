@@ -236,22 +236,18 @@ route to a four-stop pigment ramp. It feeds both the SVG filters and the
 - `measure-hero.mjs`, `probe-hero.mjs`, `compare-looks.mjs` — measurement, so
   look questions get settled by comparison rather than by eye
 
-`/lab/orbit` is the prototype bench, URL-addressable:
-`?solo=<finish>&yaw=&env=studio-hdr|room-hdr|room|dusk|day&bloom=&bg=dark` for
-material questions, `?branch=b&bare=1&freeze=<deg>` for orbit captures.
-Delete the route, `components/vn/apps/lab/`, `styles/orbit-lab.css` and the
-HDRIs before production.
+The `/lab/orbit` prototype bench, its components, `styles/orbit-lab.css` and
+the HDRIs were removed in December 2026. They are in git history if a material
+question ever needs them again.
 
 ## Reversibility
 
 Hero: drop `HeroDevices` for a plain `<PhoneField>` and remove the
-`data-hero-theme` effect in `routes/index.tsx`. Dusk in the lab: `?theme=day`.
-Demo sky: `styles/demos.css` and `components/vn/demos/shell.tsx` are the whole
+`data-hero-theme` effect in `routes/index.tsx`. Demo sky: `styles/demos.css` and `components/vn/demos/shell.tsx` are the whole
 change; `da32018` is a clean revert.
 
 ## Known debt
 
-- `public/lab-models/hdri/` is 3 MB serving only the lab bench.
 - `npm` is being used against a repo with `app/bun.lock`; `package-lock.json`
   is gitignored. Install with `--legacy-peer-deps`.
 - The `higgsfield` git remote embeds an access token in its URL, and it has
