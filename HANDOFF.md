@@ -35,6 +35,22 @@ The actionable list, in the order it will bite.
    drops into `art-source/optimise-all.mjs` -> `public/lab-models/opt/`; the
    hero is model-agnostic.
 
+## Settings the site reads (environment variables on the host)
+
+- `SUPABASE_URL`, `SUPABASE_SECRET_KEY` — bookings, contact messages, page views.
+- `RESEND_API_KEY` — notification email for bookings and contact messages.
+- `MAIL_FROM` — sender on a domain verified in Resend. Until it is set, mail
+  goes out from Resend's test sender and visitors get no confirmation email.
+- `ANTHROPIC_API_KEY` — makes `/demo/agent` live. Without it the demo is scripted.
+
+Owner-only facts (CVR, LinkedIn, GitHub, Unruled's App Store link) live in
+`app/src/lib/company.ts`. Each is empty until filled in, and an empty one is
+not rendered anywhere.
+
+The contact form writes to `contact_messages`
+(`app/supabase/migrations/20261214000000_contact_messages.sql`). Run that
+migration in Supabase; until then messages arrive by email only.
+
 ## The naming trap — read before touching the hero's colour
 
 `data-hero-theme="dusk"` does **not** mean the dusk palette any more. The
