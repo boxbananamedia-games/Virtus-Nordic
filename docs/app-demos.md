@@ -90,3 +90,98 @@ poster (and optional video loop). `useSoundMuted()` backs the sound toggle.
 From `app/`: `bun install`, `npx tsc --noEmit`, `npx vite build`, then
 `npx vite preview` and open `/lab/demo?app=<id>`. Useful bench params:
 `?chapter=<id>` (start there), `?auto=0`, `?w=<px>`, `?bare=1`.
+
+## The Applications page
+
+`/applikationer` and `/en/applications` render `components/vn/apps/Showcase.tsx`
+(styles in `styles/showcase.css`, prefix `ax-`).
+
+- The stage reads everything about a demo from its meta: `world` sets the
+  page colours and whether the site bar goes light-on-dark, `backdrop.poster`
+  fills the stage, and `backdrop.video` (optional) fades in over it. The loop
+  is skipped under reduced motion and on Save-Data.
+- Backdrops should keep the middle third calm: the phone stands there. Text
+  sits left and right over a veil in `world.base`.
+- Chapter markers come from `meta.chapters` and are matched to the tour's
+  `chapter` steps by id. If the ids differ (a placeholder), they match by
+  position.
+- When a tour ends and the visitor is at the top of the page, the stage moves
+  on to the next demo; otherwise the same tour plays again.
+- The glass has to be left alone for 16 seconds before the tour picks up
+  again (`RESUME_AFTER` in `Showcase.tsx`); the kit's default is 9.
+- The words under the fold live in `lib/app-stories.ts`, keyed by demo id.
+  They are about real businesses: only say how a business works today where
+  its research notes have a source, and name no person.
+- `?app=` takes a public name per demo: the id, except `nordkaj`, which is
+  addressed as `nordjysk-transport`. `barber-club`, `aalborgbox` and `nordkaj`
+  still resolve. The mapping is in `lib/app-stories.ts`.
+
+## The homepage hero
+
+The five phones on the homepage are the same five demos. `lib/applications.ts`
+builds them from `DEMOS`, so names and lines cannot drift, and each glass shows
+a still of the demo from `public/lab-textures/<id>.webp`. After a demo's first
+screen changes, re-bake the plates against a running build:
+
+```
+TOOLS=<folder with playwright and sharp in node_modules> \
+  node art-source/bake-demo-plates.cjs http://localhost:4616
+```
+
+A sixth demo gets a sixth phone by itself. Measured cost of each extra phone:
+about 4 to 5 % of the hero's frame time and about 85 KB (model and plate).
+
+The ring and the stage are fitted to the window every frame by `fitScene()`
+in `HeroOrbit.tsx`. The copy is sized by the window's width and the phones by
+its height, so on a short, wide window (a laptop at 100% zoom is about
+1366×641 inside the browser) there is little room under the buttons. The
+rules, all of which have to survive any change there:
+
+- A hovered or focused phone comes to centre stage, always nearer the camera
+  than the ring, and is sized to fit between the buttons and the room its
+  caption needs. The caption is measured, so a longer one gets its room.
+- While a phone is staged the ring steps back above the caption and levels
+  out, so nothing in the ring hangs over the caption.
+- The staged phone keeps the stage until the pointer leaves the place it was
+  picked from; phones travelling underneath do not take it. So the caption,
+  the phone in front and the app a click opens are always the same one.
+- At rest the ring shrinks as far as it must to clear the buttons.
+
+Check 1366×641, 1536×730 and 1920×953 in both languages after touching it.
+
+## From a hero phone to the Applications page
+
+A click, tap or Enter on a hero phone opens that demo on the Applications
+page. `lib/handoff.ts` owns the moment; the hero (`HeroOrbit.tsx`, or the CSS
+phones in `PhoneCard.tsx` where the 3D hero is not used) only reports which
+phone was picked and where it is.
+
+- A cover element on `<body>` outlives the route change. The Applications page
+  takes it over with `claimArrival(id)` and lets go once its first frames have
+  drawn. The live app and the backdrop video mount after that, never under it.
+- Two versions ship. `stay` (default): the picked phone stays on screen, moves
+  to where the Applications phone stands, and the app's world fades in around
+  it. `pull`: the camera dives into the glass with a wide lens and saturated
+  colour, and the visitor comes out on the Applications page. Compare with
+  `/?transition=pull` and `/?transition=stay`; the choice is kept for the tab.
+- Under reduced motion both become one short fade through the app's ground
+  colour, and the tour waits to be started.
+- On a slow connection the cover holds until the page is ready and shows a
+  thin moving line after 1.6 s. Back, a second click and a menu click during
+  the transition are all handled in `handoff.ts`; change them there.
+- Timings are in `MS` at the top of `handoff.ts`. `performance.mark`s named
+  `handoff:click`, `covered`, `gone`, `run` and `done` are left for measuring.
+- The stand-in phone has to land exactly on the real one: `livePhoneWidth()`
+  is shared by the forecast and by `Showcase.tsx`. Change the phone's size
+  there, not in CSS.
+
+## The 3D phone on the Applications page
+
+With a mouse and a window at least 1024 px wide, the phone around the live app
+is the hero's 3D model (`device/LiveShell3D.tsx`) and leans a few degrees with
+the pointer. The app itself stays ordinary DOM seen through a hole in the
+canvas, with the same CSS perspective transform, so text is as sharp and taps
+land as before; the phone straightens while the pointer is over it. It draws
+only when something moves. Touch devices, Save-Data and machines without
+usable WebGL keep the CSS phone and fetch no 3D code. `?phone=css` and
+`?phone=3d` force either for the tab.
