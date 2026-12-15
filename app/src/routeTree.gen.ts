@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as YdelserRouteImport } from './routes/ydelser'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as PlateRouteImport } from './routes/plate'
 import { Route as OmRouteImport } from './routes/om'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as ApplikationerRouteImport } from './routes/applikationer'
@@ -20,7 +21,6 @@ import { Route as UnruledIndexRouteImport } from './routes/unruled/index'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as UnruledTermsRouteImport } from './routes/unruled/terms'
 import { Route as UnruledPrivacyRouteImport } from './routes/unruled/privacy'
-import { Route as LabOrbitRouteImport } from './routes/lab/orbit'
 import { Route as EnServicesRouteImport } from './routes/en/services'
 import { Route as EnContactRouteImport } from './routes/en/contact'
 import { Route as EnApplicationsRouteImport } from './routes/en/applications'
@@ -45,6 +45,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlateRoute = PlateRouteImport.update({
+  id: '/plate',
+  path: '/plate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OmRoute = OmRouteImport.update({
@@ -85,11 +90,6 @@ const UnruledTermsRoute = UnruledTermsRouteImport.update({
 const UnruledPrivacyRoute = UnruledPrivacyRouteImport.update({
   id: '/unruled/privacy',
   path: '/unruled/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LabOrbitRoute = LabOrbitRouteImport.update({
-  id: '/lab/orbit',
-  path: '/lab/orbit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnServicesRoute = EnServicesRouteImport.update({
@@ -148,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/applikationer': typeof ApplikationerRoute
   '/kontakt': typeof KontaktRoute
   '/om': typeof OmRoute
+  '/plate': typeof PlateRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
@@ -161,7 +162,6 @@ export interface FileRoutesByFullPath {
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
   '/en/services': typeof EnServicesRoute
-  '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
   '/unruled/terms': typeof UnruledTermsRoute
   '/en/': typeof EnIndexRoute
@@ -172,6 +172,7 @@ export interface FileRoutesByTo {
   '/applikationer': typeof ApplikationerRoute
   '/kontakt': typeof KontaktRoute
   '/om': typeof OmRoute
+  '/plate': typeof PlateRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
@@ -185,7 +186,6 @@ export interface FileRoutesByTo {
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
   '/en/services': typeof EnServicesRoute
-  '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
   '/unruled/terms': typeof UnruledTermsRoute
   '/en': typeof EnIndexRoute
@@ -197,6 +197,7 @@ export interface FileRoutesById {
   '/applikationer': typeof ApplikationerRoute
   '/kontakt': typeof KontaktRoute
   '/om': typeof OmRoute
+  '/plate': typeof PlateRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ydelser': typeof YdelserRoute
@@ -210,7 +211,6 @@ export interface FileRoutesById {
   '/en/applications': typeof EnApplicationsRoute
   '/en/contact': typeof EnContactRoute
   '/en/services': typeof EnServicesRoute
-  '/lab/orbit': typeof LabOrbitRoute
   '/unruled/privacy': typeof UnruledPrivacyRoute
   '/unruled/terms': typeof UnruledTermsRoute
   '/en/': typeof EnIndexRoute
@@ -223,6 +223,7 @@ export interface FileRouteTypes {
     | '/applikationer'
     | '/kontakt'
     | '/om'
+    | '/plate'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
@@ -236,7 +237,6 @@ export interface FileRouteTypes {
     | '/en/applications'
     | '/en/contact'
     | '/en/services'
-    | '/lab/orbit'
     | '/unruled/privacy'
     | '/unruled/terms'
     | '/en/'
@@ -247,6 +247,7 @@ export interface FileRouteTypes {
     | '/applikationer'
     | '/kontakt'
     | '/om'
+    | '/plate'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
@@ -260,7 +261,6 @@ export interface FileRouteTypes {
     | '/en/applications'
     | '/en/contact'
     | '/en/services'
-    | '/lab/orbit'
     | '/unruled/privacy'
     | '/unruled/terms'
     | '/en'
@@ -271,6 +271,7 @@ export interface FileRouteTypes {
     | '/applikationer'
     | '/kontakt'
     | '/om'
+    | '/plate'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/ydelser'
@@ -284,7 +285,6 @@ export interface FileRouteTypes {
     | '/en/applications'
     | '/en/contact'
     | '/en/services'
-    | '/lab/orbit'
     | '/unruled/privacy'
     | '/unruled/terms'
     | '/en/'
@@ -296,6 +296,7 @@ export interface RootRouteChildren {
   ApplikationerRoute: typeof ApplikationerRoute
   KontaktRoute: typeof KontaktRoute
   OmRoute: typeof OmRoute
+  PlateRoute: typeof PlateRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   YdelserRoute: typeof YdelserRoute
@@ -309,7 +310,6 @@ export interface RootRouteChildren {
   EnApplicationsRoute: typeof EnApplicationsRoute
   EnContactRoute: typeof EnContactRoute
   EnServicesRoute: typeof EnServicesRoute
-  LabOrbitRoute: typeof LabOrbitRoute
   UnruledPrivacyRoute: typeof UnruledPrivacyRoute
   UnruledTermsRoute: typeof UnruledTermsRoute
   EnIndexRoute: typeof EnIndexRoute
@@ -337,6 +337,13 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plate': {
+      id: '/plate'
+      path: '/plate'
+      fullPath: '/plate'
+      preLoaderRoute: typeof PlateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/om': {
@@ -393,13 +400,6 @@ declare module '@tanstack/react-router' {
       path: '/unruled/privacy'
       fullPath: '/unruled/privacy'
       preLoaderRoute: typeof UnruledPrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lab/orbit': {
-      id: '/lab/orbit'
-      path: '/lab/orbit'
-      fullPath: '/lab/orbit'
-      preLoaderRoute: typeof LabOrbitRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/services': {
@@ -480,6 +480,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApplikationerRoute: ApplikationerRoute,
   KontaktRoute: KontaktRoute,
   OmRoute: OmRoute,
+  PlateRoute: PlateRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   YdelserRoute: YdelserRoute,
@@ -493,7 +494,6 @@ const rootRouteChildren: RootRouteChildren = {
   EnApplicationsRoute: EnApplicationsRoute,
   EnContactRoute: EnContactRoute,
   EnServicesRoute: EnServicesRoute,
-  LabOrbitRoute: LabOrbitRoute,
   UnruledPrivacyRoute: UnruledPrivacyRoute,
   UnruledTermsRoute: UnruledTermsRoute,
   EnIndexRoute: EnIndexRoute,

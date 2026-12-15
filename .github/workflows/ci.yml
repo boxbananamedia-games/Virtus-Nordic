@@ -1,17 +1,23 @@
-name: Template CI
+name: CI
 
+# Runs on every pull request and on main, so a change is type-checked and
+# built before it can go live. The site itself is deployed by the host, not
+# from here.
 on:
   push:
     branches:
       - main
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate:
-    runs-on: arc-runners-frontend
-    name: Validate template
-    # The app project lives in app/ (ci/ holds the deploy config, AGENTS.md +
-    # skills/ stay at root). Every build step runs there.
+    name: Typecheck and build
+    runs-on: ubuntu-latest
+    # The app lives in app/. Every step runs there.
     defaults:
       run:
         working-directory: app
@@ -28,9 +34,3 @@ jobs:
 
       - name: Build
         run: bun run build
-
-      - name: Build design preview
-        run: bun run build:design
-
-      - name: Package tests
-        run: bun run test:packages

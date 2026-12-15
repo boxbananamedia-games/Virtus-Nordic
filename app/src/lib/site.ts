@@ -67,7 +67,7 @@ export function pageForPath(pathname: string) {
  * The same page in the other language.
  *
  * Falls back to that language's home rather than guessing: pages outside the
- * table (/unruled/*, /lab/*) have no translation, and sending someone to a
+ * table (/unruled/*) have no translation, and sending someone to a
  * fabricated URL would be worse than sending them to the front page.
  */
 export function counterpartPath(pathname: string, lang: Lang): SitePath {
