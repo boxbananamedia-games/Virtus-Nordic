@@ -1,0 +1,26 @@
+# Pushes every change on main straight to the Vercel fork (Napsdevs/Virtus-Nordic),
+# so the live site redeploys within a minute of a merge. GitHub's hourly schedule
+# in the fork fires only a few times a day, so the fork can't be trusted to pull.
+#
+# Needs one repository secret here: FORK_SYNC_TOKEN, a fine-grained token from the
+# Napsdevs account with "Contents: Read and write" on Napsdevs/Virtus-Nordic only.
+name: Sync Vercel fork
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge this main into the fork
+        env:
+          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::FORK_SYNC_TOKEN is not set, so the fork was not synced."
+            exit 0
+          fi
+          gh api -X POST repos/Napsdevs/Virtus-Nordic/merge-upstream -f branch=main
